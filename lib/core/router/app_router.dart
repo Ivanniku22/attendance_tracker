@@ -1,0 +1,59 @@
+import 'package:go_router/go_router.dart';
+import '../widgets/app_shell.dart';
+import '../widgets/section_placeholder.dart';
+
+final GoRouter appRouter = GoRouter(
+  initialLocation: '/today',
+  routes: [
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) =>
+          AppShell(navigationShell: navigationShell),
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/today',
+              builder: (context, state) =>
+              const SectionPlaceholder(title: 'Today'),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/timetable',
+              builder: (context, state) =>
+              const SectionPlaceholder(title: 'TimeTable'),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/calendar',
+              builder: (context, state) =>
+              const SectionPlaceholder(title: 'Calendar'),
+            ),
+          ],
+        ),StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/subjects',
+              builder: (context, state) =>
+              const SectionPlaceholder(title: 'Subjects'),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/settings',
+              builder: (context, state) =>
+              const SectionPlaceholder(title: 'Settings'),
+            ),
+          ],
+        ),
+      ],
+    ),
+  ],
+);
