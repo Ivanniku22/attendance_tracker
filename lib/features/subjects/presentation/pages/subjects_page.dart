@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../domain/entities/subject.dart';
 import '../bloc/subjects_bloc.dart';
 import '../bloc/subjects_event.dart';
 import '../bloc/subjects_state.dart';
+import '../widgets/subject_form_sheet.dart';
 
 class SubjectsPage extends StatelessWidget {
   const SubjectsPage({super.key});
@@ -20,6 +22,19 @@ class SubjectsPage extends StatelessWidget {
 
 class _SubjectsView extends StatelessWidget {
   const _SubjectsView();
+
+  void _openForm(BuildContext context, {Subject? subject}) {
+    final bloc = context.read<SubjectsBloc>();
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => BlocProvider.value(
+        value: bloc,
+        child: SubjectFormSheet(subject: subject),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +63,7 @@ class _SubjectsView extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final subject = subjects[index];
                   return ListTile(
+                    onTap: () => _openForm(context, subject: subject),
                     title: Text(subject.name),
                     subtitle: Text('Target ${subject.requiredPercent}%'),
                     trailing: IconButton(
@@ -64,9 +80,7 @@ class _SubjectsView extends StatelessWidget {
         ),
         // TEMPORARY: adds a dummy subject so we can test. Replaced by a real form next.
         floatingActionButton: FloatingActionButton(
-          onPressed: () => context.read<SubjectsBloc>().add(
-            SubjectAdded(name: 'Subject ${DateTime.now().second}'),
-          ),
+          onPressed: () => _openForm(context),
           child: const Icon(Icons.add),
         ),
       ),
