@@ -38,6 +38,7 @@ dependencies:
   equatable: ^3.0.0
   go_router: ^17.5.0
   uuid: ^4.6.0
+  get_it: ^9.3.0
 
 
 
