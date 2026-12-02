@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import '../../features/subjects/presentation/pages/subjects_page.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/section_placeholder.dart';
 
@@ -39,8 +40,7 @@ final GoRouter appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/subjects',
-              builder: (context, state) =>
-              const SectionPlaceholder(title: 'Subjects'),
+              builder: (context, state) => const SubjectsPage(),
             ),
           ],
         ),
