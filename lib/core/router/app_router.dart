@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import '../../features/subjects/presentation/pages/subjects_page.dart';
+import '../../features/timetable/presentation/pages/timetable_page.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/section_placeholder.dart';
 
@@ -23,8 +24,7 @@ final GoRouter appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/timetable',
-              builder: (context, state) =>
-              const SectionPlaceholder(title: 'TimeTable'),
+              builder: (context, state) => const TimetablePage(),
             ),
           ],
         ),

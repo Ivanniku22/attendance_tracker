@@ -13,6 +13,7 @@ import '../../features/timetable/domain/usecases/add_slot.dart';
 import '../../features/timetable/domain/usecases/delete_slot.dart';
 import '../../features/timetable/domain/usecases/update_slot.dart';
 import '../../features/timetable/domain/usecases/watch_slots.dart';
+import '../../features/timetable/presentation/bloc/timetable_bloc.dart';
 import '../database/app_database.dart';
 
 final GetIt sl = GetIt.instance;
@@ -48,6 +49,16 @@ void setupDependencies() {
       addSubject: sl(),
       updateSubject: sl(),
       deleteSubject: sl(),
+    ),
+  );
+
+  sl.registerFactory(
+        () => TimetableBloc(
+      watchSlots: sl(),
+      watchSubjects: sl(),
+      addSlot: sl(),
+      updateSlot: sl(),
+      deleteSlot: sl(),
     ),
   );
 }
