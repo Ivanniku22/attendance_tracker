@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/errors/validation_exception.dart';
+import '../../../../core/widgets/confirm_delete.dart';
 import '../../domain/entities/subject.dart';
 import '../../domain/validators/subject_validator.dart';
 import '../bloc/subjects_bloc.dart';
@@ -75,56 +76,106 @@ class _SubjectFormSheetState extends State<SubjectFormSheet> {
     Navigator.of(context).pop();
   }
 
+  Future<void> _delete() async {
+    final subject = widget.subject!;
+    final confirmed = await confirmDelete(
+      context,
+      title: 'Delete ${subject.name}?',
+      message: 'Its classes will also be removed from your timetable.',
+    );
+    if (!confirmed || !mounted) return;
+
+    context.read<SubjectsBloc>().add(SubjectDeleted(subject.id));
+    Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        24,
-        8,
-        24,
-        24 + MediaQuery.viewInsetsOf(context).bottom,
-      ),
+    final titleStyle = CupertinoTheme.of(context).textTheme.navTitleTextStyle;
+    final labelStyle = TextStyle(
+      color: const Color(0xFF66BB6A),
+      fontWeight: FontWeight.w500,
+    );
+
+    return SingleChildScrollView(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: Form(
         key: _formKey,
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              _isEditing ? 'Edit subject' : 'New subject',
-              style: Theme.of(context).textTheme.titleLarge,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Row(
+                children: [
+                  CupertinoButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('Cancel'),
+                  ),
+                  Expanded(
+                    child: Text(
+                      _isEditing ? 'Edit Subject' : 'New Subject',
+                      textAlign: TextAlign.center,
+                      style: titleStyle,
+                    ),
+                  ),
+                  CupertinoButton(
+                    onPressed: _submit,
+                    child: Text(
+                      _isEditing ? 'Save' : 'Add',
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ),
             ),
+            CupertinoFormSection.insetGrouped(
+              children: [
+                CupertinoTextFormFieldRow(
+                  controller: _nameController,
+                  prefix: Text('Name', style: labelStyle,),
+                  placeholder: 'e.g. Physics',
+                  autofocus: true,
+                  textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.done,
+                  validator: _validateName,
+                  onFieldSubmitted: (_) => _submit(),
+                ),
+                CupertinoFormRow(
+                  prefix: Text('Required', style: labelStyle,),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: CupertinoSlider(
+                          value: _percent,
+                          min: 50,
+                          max: 95,
+                          divisions: 9,
+                          onChanged: (value) =>
+                              setState(() => _percent = value),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 44,
+                        child: Text(
+                          '${_percent.round()}%',
+                          textAlign: TextAlign.end,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            if (_isEditing)
+              CupertinoButton(
+                onPressed: _delete,
+                child: const Text(
+                  'Delete Subject',
+                  style: TextStyle(color: CupertinoColors.destructiveRed),
+                ),
+              ),
             const SizedBox(height: 16),
-            TextFormField(
-              controller: _nameController,
-              autofocus: true,
-              textCapitalization: TextCapitalization.words,
-              textInputAction: TextInputAction.done,
-              decoration: const InputDecoration(
-                labelText: 'Subject name',
-                border: OutlineInputBorder(),
-              ),
-              validator: _validateName,
-              onFieldSubmitted: (_) => _submit(),
-            ),
-            const SizedBox(height: 24),
-            Text('Required attendance: ${_percent.round()}%'),
-            Slider(
-              value: _percent,
-              min: 50,
-              max: 95,
-              divisions: 9,
-              label: '${_percent.round()}%',
-              onChanged: (value) => setState(() => _percent = value),
-            ),
-            const SizedBox(height: 8),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: _submit,
-                child: Text(_isEditing ? 'Save changes' : 'Add subject'),
-              ),
-            ),
           ],
         ),
       ),
