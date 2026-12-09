@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/errors/validation_exception.dart';
+import '../../../../core/widgets/confirm_delete.dart';
 import '../../../subjects/domain/entities/subject.dart';
 import '../../domain/entities/timetable_slot.dart';
 import '../../domain/validators/slot_validator.dart';
@@ -50,27 +52,81 @@ class _SlotFormSheetState extends State<SlotFormSheet> {
     _end = slot?.endMinutes ?? 600; // 10:00 AM
   }
 
+  String get _subjectName {
+    for (final subject in widget.subjects) {
+      if (subject.id == _subjectId) return subject.name;
+    }
+    return widget.subjects.first.name;
+  }
+
   String _format(int minutes) {
     return TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60).format(context);
   }
 
-  Future<void> _pickTime({required bool isStart}) async {
-    final current = isStart ? _start : _end;
-    final picked = await showTimePicker(
+  /// Slides up a picker from the bottom, with a Done button above it.
+  void _showPicker(Widget picker) {
+    showCupertinoModalPopup<void>(
       context: context,
-      initialTime: TimeOfDay(hour: current ~/ 60, minute: current % 60),
+      builder: (popupContext) => Container(
+        height: 300,
+        color: CupertinoColors.systemBackground.resolveFrom(popupContext),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            children: [
+              Align(
+                alignment: Alignment.centerRight,
+                child: CupertinoButton(
+                  onPressed: () => Navigator.of(popupContext).pop(),
+                  child: const Text('Done'),
+                ),
+              ),
+              Expanded(child: picker),
+            ],
+          ),
+        ),
+      ),
     );
-    if (picked == null) return;
+  }
 
-    setState(() {
-      final minutes = picked.hour * 60 + picked.minute;
-      if (isStart) {
-        _start = minutes;
-      } else {
-        _end = minutes;
-      }
-      _error = null;
-    });
+  void _pickSubject() {
+    final index = widget.subjects.indexWhere((s) => s.id == _subjectId);
+    _showPicker(
+      CupertinoPicker(
+        itemExtent: 36,
+        scrollController: FixedExtentScrollController(
+          initialItem: index < 0 ? 0 : index,
+        ),
+        onSelectedItemChanged: (i) =>
+            setState(() => _subjectId = widget.subjects[i].id),
+        children: [
+          for (final subject in widget.subjects)
+            Center(child: Text(subject.name)),
+        ],
+      ),
+    );
+  }
+
+  void _pickTime({required bool isStart}) {
+    final current = isStart ? _start : _end;
+    _showPicker(
+      CupertinoDatePicker(
+        mode: CupertinoDatePickerMode.time,
+        initialDateTime: DateTime(2000, 1, 1, current ~/ 60, current % 60),
+        use24hFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+        onDateTimeChanged: (value) {
+          setState(() {
+            final minutes = value.hour * 60 + value.minute;
+            if (isStart) {
+              _start = minutes;
+            } else {
+              _end = minutes;
+            }
+            _error = null;
+          });
+        },
+      ),
+    );
   }
 
   void _submit() {
@@ -110,87 +166,159 @@ class _SlotFormSheetState extends State<SlotFormSheet> {
     Navigator.of(context).pop();
   }
 
+  Future<void> _delete() async {
+    final confirmed = await confirmDelete(
+      context,
+      title: 'Delete this class?',
+      message: 'It will be removed from your timetable.',
+    );
+    if (!confirmed || !mounted) return;
+
+    context.read<TimetableBloc>().add(SlotDeleted(widget.slot!.id));
+    Navigator.of(context).pop();
+  }
+
+  Widget _valueRow(String text, VoidCallback onTap) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                text,
+                style: TextStyle(
+                  fontSize: 17,
+                  color: CupertinoColors.label.resolveFrom(context),
+                ),
+              ),
+            ),
+            Icon(
+              CupertinoIcons.chevron_up_chevron_down,
+              size: 16,
+              color: CupertinoColors.tertiaryLabel.resolveFrom(context),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final titleStyle = CupertinoTheme.of(context).textTheme.navTitleTextStyle;
+    final labelStyle = TextStyle(
+      color: CupertinoColors.systemGreen.resolveFrom(context),
+      fontWeight: FontWeight.w500,
+    );
 
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        24,
-        8,
-        24,
-        24 + MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            _isEditing ? 'Edit class' : 'New class',
-            style: theme.textTheme.titleLarge,
-          ),
-          const SizedBox(height: 16),
-          DropdownMenu<String>(
-            initialSelection: _subjectId,
-            label: const Text('Subject'),
-            expandedInsets: EdgeInsets.zero,
-            dropdownMenuEntries: [
-              for (final subject in widget.subjects)
-                DropdownMenuEntry(value: subject.id, label: subject.name),
-            ],
-            onSelected: (value) {
-              if (value != null) setState(() => _subjectId = value);
-            },
-          ),
-          const SizedBox(height: 16),
-          const Text('Day'),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            children: [
-              for (var i = 0; i < 7; i++)
-                ChoiceChip(
-                  label: Text(_dayNames[i]),
-                  selected: _weekday == i + 1,
-                  onSelected: (_) => setState(() => _weekday = i + 1),
-                ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => _pickTime(isStart: true),
-                  child: Text('Starts  ${_format(_start)}'),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => _pickTime(isStart: false),
-                  child: Text('Ends  ${_format(_end)}'),
-                ),
-              ),
-            ],
-          ),
-          if (_error != null)
+    Widget label(String text) => SizedBox(
+      width: 100,
+      child: Text(text, style: labelStyle),
+    );
+
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
             Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                _error!,
-                style: TextStyle(color: theme.colorScheme.error),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Row(
+                children: [
+                  CupertinoButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('Cancel'),
+                  ),
+                  Expanded(
+                    child: Text(
+                      _isEditing ? 'Edit Class' : 'New Class',
+                      textAlign: TextAlign.center,
+                      style: titleStyle,
+                    ),
+                  ),
+                  CupertinoButton(
+                    onPressed: _submit,
+                    child: Text(
+                      _isEditing ? 'Save' : 'Add',
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
               ),
             ),
-          const SizedBox(height: 24),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              onPressed: _submit,
-              child: Text(_isEditing ? 'Save changes' : 'Add class'),
+            CupertinoFormSection.insetGrouped(
+              footer: _error == null
+                  ? null
+                  : Text(
+                _error!,
+                style: TextStyle(
+                  color: CupertinoColors.destructiveRed
+                      .resolveFrom(context),
+                ),
+              ),
+              children: [
+                CupertinoFormRow(
+                  prefix: label('Subject'),
+                  child: _valueRow(_subjectName, _pickSubject),
+                ),
+                CupertinoFormRow(
+                  prefix: label('Starts'),
+                  child: _valueRow(
+                    _format(_start),
+                        () => _pickTime(isStart: true),
+                  ),
+                ),
+                CupertinoFormRow(
+                  prefix: label('Ends'),
+                  child: _valueRow(
+                    _format(_end),
+                        () => _pickTime(isStart: false),
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
+            CupertinoFormSection.insetGrouped(
+              header: Text('DAY', style: labelStyle.copyWith(fontSize: 13)),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: CupertinoSlidingSegmentedControl<int>(
+                      groupValue: _weekday,
+                      children: {
+                        for (var i = 0; i < 7; i++)
+                          i + 1: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            child: Text(
+                              _dayNames[i],
+                              style: const TextStyle(fontSize: 13),
+                            ),
+                          ),
+                      },
+                      onValueChanged: (value) {
+                        if (value != null) setState(() => _weekday = value);
+                      },
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (_isEditing)
+              CupertinoButton(
+                onPressed: _delete,
+                child: const Text(
+                  'Delete Class',
+                  style: TextStyle(color: CupertinoColors.destructiveRed),
+                ),
+              ),
+            const SizedBox(height: 16),
+          ],
+        ),
       ),
     );
   }
