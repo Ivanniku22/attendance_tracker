@@ -93,8 +93,12 @@ class _SubjectFormSheetState extends State<SubjectFormSheet> {
   Widget build(BuildContext context) {
     final titleStyle = CupertinoTheme.of(context).textTheme.navTitleTextStyle;
     final labelStyle = TextStyle(
-      color: const Color(0xFF66BB6A),
+      color: const Color(0xFF0B7A75),
       fontWeight: FontWeight.w500,
+    );
+    Widget label(String text) => SizedBox(
+      width: 100,
+      child: Text(text, style: labelStyle),
     );
 
     return SingleChildScrollView(
@@ -133,7 +137,7 @@ class _SubjectFormSheetState extends State<SubjectFormSheet> {
               children: [
                 CupertinoTextFormFieldRow(
                   controller: _nameController,
-                  prefix: Text('Name', style: labelStyle,),
+                  prefix: label('Name'),
                   placeholder: 'e.g. Physics',
                   autofocus: true,
                   textCapitalization: TextCapitalization.words,
@@ -142,7 +146,7 @@ class _SubjectFormSheetState extends State<SubjectFormSheet> {
                   onFieldSubmitted: (_) => _submit(),
                 ),
                 CupertinoFormRow(
-                  prefix: Text('Required', style: labelStyle,),
+                  prefix: label('Required'),
                   child: Row(
                     children: [
                       Expanded(
