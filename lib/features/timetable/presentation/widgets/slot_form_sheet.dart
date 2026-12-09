@@ -256,8 +256,7 @@ class _SlotFormSheetState extends State<SlotFormSheet> {
                   : Text(
                 _error!,
                 style: TextStyle(
-                  color: CupertinoColors.destructiveRed
-                      .resolveFrom(context),
+                  color: const Color(0xFF0B7A75),
                 ),
               ),
               children: [
