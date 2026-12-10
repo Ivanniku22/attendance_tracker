@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/errors/validation_exception.dart';
@@ -113,7 +114,10 @@ class _SubjectFormSheetState extends State<SubjectFormSheet> {
               child: Row(
                 children: [
                   CupertinoButton(
-                    onPressed: () => Navigator.of(context).pop(),
+                    onPressed: () {
+                      HapticFeedback.lightImpact();
+                      Navigator.of(context).pop();
+                    },
                     child: const Text('Cancel'),
                   ),
                   Expanded(
@@ -143,7 +147,10 @@ class _SubjectFormSheetState extends State<SubjectFormSheet> {
                   textCapitalization: TextCapitalization.words,
                   textInputAction: TextInputAction.done,
                   validator: _validateName,
-                  onFieldSubmitted: (_) => _submit(),
+                  onFieldSubmitted: (_) {
+                    HapticFeedback.lightImpact();
+                    _submit();
+                  },
                 ),
                 CupertinoFormRow(
                   prefix: label('Required'),
@@ -155,8 +162,10 @@ class _SubjectFormSheetState extends State<SubjectFormSheet> {
                           min: 50,
                           max: 95,
                           divisions: 9,
-                          onChanged: (value) =>
-                              setState(() => _percent = value),
+                          onChanged: (value) {
+                            HapticFeedback.mediumImpact();
+                            setState(() => _percent = value);
+                          },
                         ),
                       ),
                       SizedBox(
@@ -173,7 +182,10 @@ class _SubjectFormSheetState extends State<SubjectFormSheet> {
             ),
             if (_isEditing)
               CupertinoButton(
-                onPressed: _delete,
+                onPressed: (){
+                  HapticFeedback.lightImpact();
+                  _delete();
+                },
                 child: const Text(
                   'Delete Subject',
                   style: TextStyle(color: CupertinoColors.destructiveRed),

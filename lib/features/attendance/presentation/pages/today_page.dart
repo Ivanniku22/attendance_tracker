@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart'
     show Scaffold, ScaffoldMessenger, SnackBar, Theme, TimeOfDay;
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
@@ -64,6 +65,8 @@ class _TodayView extends StatelessWidget {
       ) {
     final bloc = context.read<TodayBloc>();
     final record = item.record;
+
+    HapticFeedback.lightImpact();
 
     if (record != null && record.status == status) {
       // Tapped the selected status again: undo it.

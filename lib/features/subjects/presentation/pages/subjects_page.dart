@@ -8,6 +8,7 @@ import 'package:flutter/material.dart'
     SnackBar,
     Theme,
     showModalBottomSheet;
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/widgets/subject_color.dart';
 import '../../../../core/di/injection.dart';
@@ -103,14 +104,20 @@ class _SubjectsView extends StatelessWidget {
                       delegate: SliverChildBuilderDelegate(
                             (context, index) => _SubjectCard(
                           subject: subjects[index],
-                          onTap: () => _openForm(
-                            context,
-                            subject: subjects[index],
-                          ),
-                          onDelete: () => _confirmAndDelete(
-                            context,
-                            subjects[index],
-                          ),
+                          onTap: () {
+                              HapticFeedback.lightImpact();
+                              _openForm(
+                              context,
+                              subject: subjects[index],
+                            );
+                          },
+                          onDelete: () {
+                              HapticFeedback.lightImpact();
+                              _confirmAndDelete(
+                              context,
+                              subjects[index],
+                            );
+                          },
                         ),
                         childCount: subjects.length,
                       ),
@@ -123,7 +130,10 @@ class _SubjectsView extends StatelessWidget {
         ),
         floatingActionButton: FloatingActionButton(
           heroTag: null,
-          onPressed: () => _openForm(context),
+          onPressed: () {
+            HapticFeedback.lightImpact();
+            _openForm(context);
+          },
           child: const Icon(Icons.add),
         ),
       ),

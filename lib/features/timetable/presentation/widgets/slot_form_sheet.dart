@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show TimeOfDay;
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/errors/validation_exception.dart';
@@ -97,8 +98,7 @@ class _SlotFormSheetState extends State<SlotFormSheet> {
         scrollController: FixedExtentScrollController(
           initialItem: index < 0 ? 0 : index,
         ),
-        onSelectedItemChanged: (i) =>
-            setState(() => _subjectId = widget.subjects[i].id),
+        onSelectedItemChanged: (i) => setState(() => _subjectId = widget.subjects[i].id),
         children: [
           for (final subject in widget.subjects)
             Center(child: Text(subject.name)),
@@ -210,7 +210,7 @@ class _SlotFormSheetState extends State<SlotFormSheet> {
   Widget build(BuildContext context) {
     final titleStyle = CupertinoTheme.of(context).textTheme.navTitleTextStyle;
     final labelStyle = TextStyle(
-      color: CupertinoColors.systemGreen.resolveFrom(context),
+      color: Color(0xFF0B7A75),
       fontWeight: FontWeight.w500,
     );
 
@@ -230,7 +230,10 @@ class _SlotFormSheetState extends State<SlotFormSheet> {
               child: Row(
                 children: [
                   CupertinoButton(
-                    onPressed: () => Navigator.of(context).pop(),
+                    onPressed: () {
+                      HapticFeedback.lightImpact();
+                      Navigator.of(context).pop();
+                    },
                     child: const Text('Cancel'),
                   ),
                   Expanded(
@@ -300,6 +303,7 @@ class _SlotFormSheetState extends State<SlotFormSheet> {
                           ),
                       },
                       onValueChanged: (value) {
+                        HapticFeedback.lightImpact();
                         if (value != null) setState(() => _weekday = value);
                       },
                     ),
