@@ -641,12 +641,386 @@ class TimetableSlotsTableCompanion extends UpdateCompanion<TimetableSlotRow> {
   }
 }
 
+class $AttendanceRecordsTableTable extends AttendanceRecordsTable
+    with TableInfo<$AttendanceRecordsTableTable, AttendanceRecordRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AttendanceRecordsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _subjectIdMeta = const VerificationMeta(
+    'subjectId',
+  );
+  @override
+  late final GeneratedColumn<String> subjectId = GeneratedColumn<String>(
+    'subject_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES subjects_table (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _slotIdMeta = const VerificationMeta('slotId');
+  @override
+  late final GeneratedColumn<String> slotId = GeneratedColumn<String>(
+    'slot_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES timetable_slots_table (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<String> date = GeneratedColumn<String>(
+    'date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<AttendanceStatus, String> status =
+      GeneratedColumn<String>(
+        'status',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<AttendanceStatus>(
+        $AttendanceRecordsTableTable.$converterstatus,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [id, subjectId, slotId, date, status];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'attendance_records_table';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AttendanceRecordRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('subject_id')) {
+      context.handle(
+        _subjectIdMeta,
+        subjectId.isAcceptableOrUnknown(data['subject_id']!, _subjectIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_subjectIdMeta);
+    }
+    if (data.containsKey('slot_id')) {
+      context.handle(
+        _slotIdMeta,
+        slotId.isAcceptableOrUnknown(data['slot_id']!, _slotIdMeta),
+      );
+    }
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {slotId, date},
+  ];
+  @override
+  AttendanceRecordRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AttendanceRecordRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      subjectId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}subject_id'],
+      )!,
+      slotId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}slot_id'],
+      ),
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}date'],
+      )!,
+      status: $AttendanceRecordsTableTable.$converterstatus.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}status'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  $AttendanceRecordsTableTable createAlias(String alias) {
+    return $AttendanceRecordsTableTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<AttendanceStatus, String, String> $converterstatus =
+      const EnumNameConverter<AttendanceStatus>(AttendanceStatus.values);
+}
+
+class AttendanceRecordRow extends DataClass
+    implements Insertable<AttendanceRecordRow> {
+  final String id;
+  final String subjectId;
+  final String? slotId;
+  final String date;
+  final AttendanceStatus status;
+  const AttendanceRecordRow({
+    required this.id,
+    required this.subjectId,
+    this.slotId,
+    required this.date,
+    required this.status,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['subject_id'] = Variable<String>(subjectId);
+    if (!nullToAbsent || slotId != null) {
+      map['slot_id'] = Variable<String>(slotId);
+    }
+    map['date'] = Variable<String>(date);
+    {
+      map['status'] = Variable<String>(
+        $AttendanceRecordsTableTable.$converterstatus.toSql(status),
+      );
+    }
+    return map;
+  }
+
+  AttendanceRecordsTableCompanion toCompanion(bool nullToAbsent) {
+    return AttendanceRecordsTableCompanion(
+      id: Value(id),
+      subjectId: Value(subjectId),
+      slotId: slotId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(slotId),
+      date: Value(date),
+      status: Value(status),
+    );
+  }
+
+  factory AttendanceRecordRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AttendanceRecordRow(
+      id: serializer.fromJson<String>(json['id']),
+      subjectId: serializer.fromJson<String>(json['subjectId']),
+      slotId: serializer.fromJson<String?>(json['slotId']),
+      date: serializer.fromJson<String>(json['date']),
+      status: $AttendanceRecordsTableTable.$converterstatus.fromJson(
+        serializer.fromJson<String>(json['status']),
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'subjectId': serializer.toJson<String>(subjectId),
+      'slotId': serializer.toJson<String?>(slotId),
+      'date': serializer.toJson<String>(date),
+      'status': serializer.toJson<String>(
+        $AttendanceRecordsTableTable.$converterstatus.toJson(status),
+      ),
+    };
+  }
+
+  AttendanceRecordRow copyWith({
+    String? id,
+    String? subjectId,
+    Value<String?> slotId = const Value.absent(),
+    String? date,
+    AttendanceStatus? status,
+  }) => AttendanceRecordRow(
+    id: id ?? this.id,
+    subjectId: subjectId ?? this.subjectId,
+    slotId: slotId.present ? slotId.value : this.slotId,
+    date: date ?? this.date,
+    status: status ?? this.status,
+  );
+  AttendanceRecordRow copyWithCompanion(AttendanceRecordsTableCompanion data) {
+    return AttendanceRecordRow(
+      id: data.id.present ? data.id.value : this.id,
+      subjectId: data.subjectId.present ? data.subjectId.value : this.subjectId,
+      slotId: data.slotId.present ? data.slotId.value : this.slotId,
+      date: data.date.present ? data.date.value : this.date,
+      status: data.status.present ? data.status.value : this.status,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AttendanceRecordRow(')
+          ..write('id: $id, ')
+          ..write('subjectId: $subjectId, ')
+          ..write('slotId: $slotId, ')
+          ..write('date: $date, ')
+          ..write('status: $status')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, subjectId, slotId, date, status);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AttendanceRecordRow &&
+          other.id == this.id &&
+          other.subjectId == this.subjectId &&
+          other.slotId == this.slotId &&
+          other.date == this.date &&
+          other.status == this.status);
+}
+
+class AttendanceRecordsTableCompanion
+    extends UpdateCompanion<AttendanceRecordRow> {
+  final Value<String> id;
+  final Value<String> subjectId;
+  final Value<String?> slotId;
+  final Value<String> date;
+  final Value<AttendanceStatus> status;
+  final Value<int> rowid;
+  const AttendanceRecordsTableCompanion({
+    this.id = const Value.absent(),
+    this.subjectId = const Value.absent(),
+    this.slotId = const Value.absent(),
+    this.date = const Value.absent(),
+    this.status = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AttendanceRecordsTableCompanion.insert({
+    required String id,
+    required String subjectId,
+    this.slotId = const Value.absent(),
+    required String date,
+    required AttendanceStatus status,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       subjectId = Value(subjectId),
+       date = Value(date),
+       status = Value(status);
+  static Insertable<AttendanceRecordRow> custom({
+    Expression<String>? id,
+    Expression<String>? subjectId,
+    Expression<String>? slotId,
+    Expression<String>? date,
+    Expression<String>? status,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (subjectId != null) 'subject_id': subjectId,
+      if (slotId != null) 'slot_id': slotId,
+      if (date != null) 'date': date,
+      if (status != null) 'status': status,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AttendanceRecordsTableCompanion copyWith({
+    Value<String>? id,
+    Value<String>? subjectId,
+    Value<String?>? slotId,
+    Value<String>? date,
+    Value<AttendanceStatus>? status,
+    Value<int>? rowid,
+  }) {
+    return AttendanceRecordsTableCompanion(
+      id: id ?? this.id,
+      subjectId: subjectId ?? this.subjectId,
+      slotId: slotId ?? this.slotId,
+      date: date ?? this.date,
+      status: status ?? this.status,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (subjectId.present) {
+      map['subject_id'] = Variable<String>(subjectId.value);
+    }
+    if (slotId.present) {
+      map['slot_id'] = Variable<String>(slotId.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<String>(date.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(
+        $AttendanceRecordsTableTable.$converterstatus.toSql(status.value),
+      );
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AttendanceRecordsTableCompanion(')
+          ..write('id: $id, ')
+          ..write('subjectId: $subjectId, ')
+          ..write('slotId: $slotId, ')
+          ..write('date: $date, ')
+          ..write('status: $status, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $SubjectsTableTable subjectsTable = $SubjectsTableTable(this);
   late final $TimetableSlotsTableTable timetableSlotsTable =
       $TimetableSlotsTableTable(this);
+  late final $AttendanceRecordsTableTable attendanceRecordsTable =
+      $AttendanceRecordsTableTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -654,6 +1028,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     subjectsTable,
     timetableSlotsTable,
+    attendanceRecordsTable,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -663,6 +1038,24 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('timetable_slots_table', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'subjects_table',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [
+        TableUpdate('attendance_records_table', kind: UpdateKind.delete),
+      ],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'timetable_slots_table',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [
+        TableUpdate('attendance_records_table', kind: UpdateKind.update),
+      ],
     ),
   ]);
 }
@@ -705,6 +1098,31 @@ final class $$SubjectsTableTableReferences
 
     final cache = $_typedResult.readTableOrNull(
       _timetableSlotsTableRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $AttendanceRecordsTableTable,
+    List<AttendanceRecordRow>
+  >
+  _attendanceRecordsTableRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.attendanceRecordsTable,
+        aliasName: 'subjects_table__id__attendance_records_table__subject_id',
+      );
+
+  $$AttendanceRecordsTableTableProcessedTableManager
+  get attendanceRecordsTableRefs {
+    final manager = $$AttendanceRecordsTableTableTableManager(
+      $_db,
+      $_db.attendanceRecordsTable,
+    ).filter((f) => f.subjectId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _attendanceRecordsTableRefsTable($_db),
     );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
@@ -758,6 +1176,32 @@ class $$SubjectsTableTableFilterComposer
                 $removeJoinBuilderFromRootComposer,
           ),
     );
+    return f(composer);
+  }
+
+  Expression<bool> attendanceRecordsTableRefs(
+    Expression<bool> Function($$AttendanceRecordsTableTableFilterComposer f) f,
+  ) {
+    final $$AttendanceRecordsTableTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.attendanceRecordsTable,
+          getReferencedColumn: (t) => t.subjectId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$AttendanceRecordsTableTableFilterComposer(
+                $db: $db,
+                $table: $db.attendanceRecordsTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return f(composer);
   }
 }
@@ -832,6 +1276,32 @@ class $$SubjectsTableTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> attendanceRecordsTableRefs<T extends Object>(
+    Expression<T> Function($$AttendanceRecordsTableTableAnnotationComposer a) f,
+  ) {
+    final $$AttendanceRecordsTableTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.attendanceRecordsTable,
+          getReferencedColumn: (t) => t.subjectId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$AttendanceRecordsTableTableAnnotationComposer(
+                $db: $db,
+                $table: $db.attendanceRecordsTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$SubjectsTableTableTableManager
@@ -847,7 +1317,10 @@ class $$SubjectsTableTableTableManager
           $$SubjectsTableTableUpdateCompanionBuilder,
           (SubjectRow, $$SubjectsTableTableReferences),
           SubjectRow,
-          PrefetchHooks Function({bool timetableSlotsTableRefs})
+          PrefetchHooks Function({
+            bool timetableSlotsTableRefs,
+            bool attendanceRecordsTableRefs,
+          })
         > {
   $$SubjectsTableTableTableManager(_$AppDatabase db, $SubjectsTableTable table)
     : super(
@@ -892,38 +1365,66 @@ class $$SubjectsTableTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({timetableSlotsTableRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (timetableSlotsTableRefs) db.timetableSlotsTable,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (timetableSlotsTableRefs)
-                    await $_getPrefetchedData<
-                      SubjectRow,
-                      $SubjectsTableTable,
-                      TimetableSlotRow
-                    >(
-                      currentTable: table,
-                      referencedTable: $$SubjectsTableTableReferences
-                          ._timetableSlotsTableRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$SubjectsTableTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).timetableSlotsTableRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.subjectId == item.id),
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({
+                timetableSlotsTableRefs = false,
+                attendanceRecordsTableRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (timetableSlotsTableRefs) db.timetableSlotsTable,
+                    if (attendanceRecordsTableRefs) db.attendanceRecordsTable,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (timetableSlotsTableRefs)
+                        await $_getPrefetchedData<
+                          SubjectRow,
+                          $SubjectsTableTable,
+                          TimetableSlotRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SubjectsTableTableReferences
+                              ._timetableSlotsTableRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SubjectsTableTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).timetableSlotsTableRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.subjectId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (attendanceRecordsTableRefs)
+                        await $_getPrefetchedData<
+                          SubjectRow,
+                          $SubjectsTableTable,
+                          AttendanceRecordRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SubjectsTableTableReferences
+                              ._attendanceRecordsTableRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SubjectsTableTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).attendanceRecordsTableRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.subjectId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -940,7 +1441,10 @@ typedef $$SubjectsTableTableProcessedTableManager =
       $$SubjectsTableTableUpdateCompanionBuilder,
       (SubjectRow, $$SubjectsTableTableReferences),
       SubjectRow,
-      PrefetchHooks Function({bool timetableSlotsTableRefs})
+      PrefetchHooks Function({
+        bool timetableSlotsTableRefs,
+        bool attendanceRecordsTableRefs,
+      })
     >;
 typedef $$TimetableSlotsTableTableCreateCompanionBuilder =
     TimetableSlotsTableCompanion Function({
@@ -989,6 +1493,32 @@ final class $$TimetableSlotsTableTableReferences
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $AttendanceRecordsTableTable,
+    List<AttendanceRecordRow>
+  >
+  _attendanceRecordsTableRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.attendanceRecordsTable,
+        aliasName:
+            'timetable_slots_table__id__attendance_records_table__slot_id',
+      );
+
+  $$AttendanceRecordsTableTableProcessedTableManager
+  get attendanceRecordsTableRefs {
+    final manager = $$AttendanceRecordsTableTableTableManager(
+      $_db,
+      $_db.attendanceRecordsTable,
+    ).filter((f) => f.slotId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _attendanceRecordsTableRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
     );
   }
 }
@@ -1043,6 +1573,32 @@ class $$TimetableSlotsTableTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> attendanceRecordsTableRefs(
+    Expression<bool> Function($$AttendanceRecordsTableTableFilterComposer f) f,
+  ) {
+    final $$AttendanceRecordsTableTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.attendanceRecordsTable,
+          getReferencedColumn: (t) => t.slotId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$AttendanceRecordsTableTableFilterComposer(
+                $db: $db,
+                $table: $db.attendanceRecordsTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
   }
 }
 
@@ -1146,6 +1702,32 @@ class $$TimetableSlotsTableTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> attendanceRecordsTableRefs<T extends Object>(
+    Expression<T> Function($$AttendanceRecordsTableTableAnnotationComposer a) f,
+  ) {
+    final $$AttendanceRecordsTableTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.attendanceRecordsTable,
+          getReferencedColumn: (t) => t.slotId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$AttendanceRecordsTableTableAnnotationComposer(
+                $db: $db,
+                $table: $db.attendanceRecordsTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$TimetableSlotsTableTableTableManager
@@ -1161,7 +1743,10 @@ class $$TimetableSlotsTableTableTableManager
           $$TimetableSlotsTableTableUpdateCompanionBuilder,
           (TimetableSlotRow, $$TimetableSlotsTableTableReferences),
           TimetableSlotRow,
-          PrefetchHooks Function({bool subjectId})
+          PrefetchHooks Function({
+            bool subjectId,
+            bool attendanceRecordsTableRefs,
+          })
         > {
   $$TimetableSlotsTableTableTableManager(
     _$AppDatabase db,
@@ -1222,7 +1807,450 @@ class $$TimetableSlotsTableTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({subjectId = false}) {
+          prefetchHooksCallback:
+              ({subjectId = false, attendanceRecordsTableRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (attendanceRecordsTableRefs) db.attendanceRecordsTable,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (subjectId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.subjectId,
+                                    referencedTable:
+                                        $$TimetableSlotsTableTableReferences
+                                            ._subjectIdTable(db),
+                                    referencedColumn:
+                                        $$TimetableSlotsTableTableReferences
+                                            ._subjectIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (attendanceRecordsTableRefs)
+                        await $_getPrefetchedData<
+                          TimetableSlotRow,
+                          $TimetableSlotsTableTable,
+                          AttendanceRecordRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$TimetableSlotsTableTableReferences
+                              ._attendanceRecordsTableRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$TimetableSlotsTableTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).attendanceRecordsTableRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.slotId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$TimetableSlotsTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TimetableSlotsTableTable,
+      TimetableSlotRow,
+      $$TimetableSlotsTableTableFilterComposer,
+      $$TimetableSlotsTableTableOrderingComposer,
+      $$TimetableSlotsTableTableAnnotationComposer,
+      $$TimetableSlotsTableTableCreateCompanionBuilder,
+      $$TimetableSlotsTableTableUpdateCompanionBuilder,
+      (TimetableSlotRow, $$TimetableSlotsTableTableReferences),
+      TimetableSlotRow,
+      PrefetchHooks Function({bool subjectId, bool attendanceRecordsTableRefs})
+    >;
+typedef $$AttendanceRecordsTableTableCreateCompanionBuilder =
+    AttendanceRecordsTableCompanion Function({
+      required String id,
+      required String subjectId,
+      Value<String?> slotId,
+      required String date,
+      required AttendanceStatus status,
+      Value<int> rowid,
+    });
+typedef $$AttendanceRecordsTableTableUpdateCompanionBuilder =
+    AttendanceRecordsTableCompanion Function({
+      Value<String> id,
+      Value<String> subjectId,
+      Value<String?> slotId,
+      Value<String> date,
+      Value<AttendanceStatus> status,
+      Value<int> rowid,
+    });
+
+final class $$AttendanceRecordsTableTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $AttendanceRecordsTableTable,
+          AttendanceRecordRow
+        > {
+  $$AttendanceRecordsTableTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $SubjectsTableTable _subjectIdTable(_$AppDatabase db) => db
+      .subjectsTable
+      .createAlias('attendance_records_table__subject_id__subjects_table__id');
+
+  $$SubjectsTableTableProcessedTableManager get subjectId {
+    final $_column = $_itemColumn<String>('subject_id')!;
+
+    final manager = $$SubjectsTableTableTableManager(
+      $_db,
+      $_db.subjectsTable,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_subjectIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $TimetableSlotsTableTable _slotIdTable(_$AppDatabase db) =>
+      db.timetableSlotsTable.createAlias(
+        'attendance_records_table__slot_id__timetable_slots_table__id',
+      );
+
+  $$TimetableSlotsTableTableProcessedTableManager? get slotId {
+    final $_column = $_itemColumn<String>('slot_id');
+    if ($_column == null) return null;
+    final manager = $$TimetableSlotsTableTableTableManager(
+      $_db,
+      $_db.timetableSlotsTable,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_slotIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$AttendanceRecordsTableTableFilterComposer
+    extends Composer<_$AppDatabase, $AttendanceRecordsTableTable> {
+  $$AttendanceRecordsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<AttendanceStatus, AttendanceStatus, String>
+  get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  $$SubjectsTableTableFilterComposer get subjectId {
+    final $$SubjectsTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.subjectId,
+      referencedTable: $db.subjectsTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SubjectsTableTableFilterComposer(
+            $db: $db,
+            $table: $db.subjectsTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$TimetableSlotsTableTableFilterComposer get slotId {
+    final $$TimetableSlotsTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.slotId,
+      referencedTable: $db.timetableSlotsTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TimetableSlotsTableTableFilterComposer(
+            $db: $db,
+            $table: $db.timetableSlotsTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AttendanceRecordsTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $AttendanceRecordsTableTable> {
+  $$AttendanceRecordsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$SubjectsTableTableOrderingComposer get subjectId {
+    final $$SubjectsTableTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.subjectId,
+      referencedTable: $db.subjectsTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SubjectsTableTableOrderingComposer(
+            $db: $db,
+            $table: $db.subjectsTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$TimetableSlotsTableTableOrderingComposer get slotId {
+    final $$TimetableSlotsTableTableOrderingComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.slotId,
+          referencedTable: $db.timetableSlotsTable,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$TimetableSlotsTableTableOrderingComposer(
+                $db: $db,
+                $table: $db.timetableSlotsTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$AttendanceRecordsTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AttendanceRecordsTableTable> {
+  $$AttendanceRecordsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<AttendanceStatus, String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  $$SubjectsTableTableAnnotationComposer get subjectId {
+    final $$SubjectsTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.subjectId,
+      referencedTable: $db.subjectsTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SubjectsTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.subjectsTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$TimetableSlotsTableTableAnnotationComposer get slotId {
+    final $$TimetableSlotsTableTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.slotId,
+          referencedTable: $db.timetableSlotsTable,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$TimetableSlotsTableTableAnnotationComposer(
+                $db: $db,
+                $table: $db.timetableSlotsTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$AttendanceRecordsTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AttendanceRecordsTableTable,
+          AttendanceRecordRow,
+          $$AttendanceRecordsTableTableFilterComposer,
+          $$AttendanceRecordsTableTableOrderingComposer,
+          $$AttendanceRecordsTableTableAnnotationComposer,
+          $$AttendanceRecordsTableTableCreateCompanionBuilder,
+          $$AttendanceRecordsTableTableUpdateCompanionBuilder,
+          (AttendanceRecordRow, $$AttendanceRecordsTableTableReferences),
+          AttendanceRecordRow,
+          PrefetchHooks Function({bool subjectId, bool slotId})
+        > {
+  $$AttendanceRecordsTableTableTableManager(
+    _$AppDatabase db,
+    $AttendanceRecordsTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AttendanceRecordsTableTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$AttendanceRecordsTableTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$AttendanceRecordsTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> subjectId = const Value.absent(),
+                Value<String?> slotId = const Value.absent(),
+                Value<String> date = const Value.absent(),
+                Value<AttendanceStatus> status = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AttendanceRecordsTableCompanion(
+                id: id,
+                subjectId: subjectId,
+                slotId: slotId,
+                date: date,
+                status: status,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String subjectId,
+                Value<String?> slotId = const Value.absent(),
+                required String date,
+                required AttendanceStatus status,
+                Value<int> rowid = const Value.absent(),
+              }) => AttendanceRecordsTableCompanion.insert(
+                id: id,
+                subjectId: subjectId,
+                slotId: slotId,
+                date: date,
+                status: status,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$AttendanceRecordsTableTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({subjectId = false, slotId = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [],
@@ -1248,11 +2276,26 @@ class $$TimetableSlotsTableTableTableManager
                                 currentTable: table,
                                 currentColumn: table.subjectId,
                                 referencedTable:
-                                    $$TimetableSlotsTableTableReferences
+                                    $$AttendanceRecordsTableTableReferences
                                         ._subjectIdTable(db),
                                 referencedColumn:
-                                    $$TimetableSlotsTableTableReferences
+                                    $$AttendanceRecordsTableTableReferences
                                         ._subjectIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+                    if (slotId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.slotId,
+                                referencedTable:
+                                    $$AttendanceRecordsTableTableReferences
+                                        ._slotIdTable(db),
+                                referencedColumn:
+                                    $$AttendanceRecordsTableTableReferences
+                                        ._slotIdTable(db)
                                         .id,
                               )
                               as T;
@@ -1269,19 +2312,19 @@ class $$TimetableSlotsTableTableTableManager
       );
 }
 
-typedef $$TimetableSlotsTableTableProcessedTableManager =
+typedef $$AttendanceRecordsTableTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $TimetableSlotsTableTable,
-      TimetableSlotRow,
-      $$TimetableSlotsTableTableFilterComposer,
-      $$TimetableSlotsTableTableOrderingComposer,
-      $$TimetableSlotsTableTableAnnotationComposer,
-      $$TimetableSlotsTableTableCreateCompanionBuilder,
-      $$TimetableSlotsTableTableUpdateCompanionBuilder,
-      (TimetableSlotRow, $$TimetableSlotsTableTableReferences),
-      TimetableSlotRow,
-      PrefetchHooks Function({bool subjectId})
+      $AttendanceRecordsTableTable,
+      AttendanceRecordRow,
+      $$AttendanceRecordsTableTableFilterComposer,
+      $$AttendanceRecordsTableTableOrderingComposer,
+      $$AttendanceRecordsTableTableAnnotationComposer,
+      $$AttendanceRecordsTableTableCreateCompanionBuilder,
+      $$AttendanceRecordsTableTableUpdateCompanionBuilder,
+      (AttendanceRecordRow, $$AttendanceRecordsTableTableReferences),
+      AttendanceRecordRow,
+      PrefetchHooks Function({bool subjectId, bool slotId})
     >;
 
 class $AppDatabaseManager {
@@ -1291,4 +2334,9 @@ class $AppDatabaseManager {
       $$SubjectsTableTableTableManager(_db, _db.subjectsTable);
   $$TimetableSlotsTableTableTableManager get timetableSlotsTable =>
       $$TimetableSlotsTableTableTableManager(_db, _db.timetableSlotsTable);
+  $$AttendanceRecordsTableTableTableManager get attendanceRecordsTable =>
+      $$AttendanceRecordsTableTableTableManager(
+        _db,
+        _db.attendanceRecordsTable,
+      );
 }
