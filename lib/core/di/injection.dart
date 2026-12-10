@@ -1,5 +1,10 @@
 import 'package:get_it/get_it.dart';
 
+import '../../features/attendance/data/repositories/drift_attendance_repository.dart';
+import '../../features/attendance/domain/repositories/attendance_repository.dart';
+import '../../features/attendance/domain/usecases/clear_attendance.dart';
+import '../../features/attendance/domain/usecases/mark_attendance.dart';
+import '../../features/attendance/domain/usecases/watch_attendance.dart';
 import '../../features/subjects/data/repositories/drift_subject_repository.dart';
 import '../../features/subjects/domain/repositories/subject_repository.dart';
 import '../../features/subjects/domain/usecases/add_subject.dart';
@@ -29,6 +34,9 @@ void setupDependencies() {
   sl.registerLazySingleton<TimetableRepository>(
         () => DriftTimetableRepository(sl()),
   );
+  sl.registerLazySingleton<AttendanceRepository>(
+        () => DriftAttendanceRepository(sl()),
+  );
 
   // Kitchen tasks: subjects
   sl.registerLazySingleton(() => WatchSubjects(sl()));
@@ -42,6 +50,11 @@ void setupDependencies() {
   sl.registerLazySingleton(() => UpdateSlot(sl()));
   sl.registerLazySingleton(() => DeleteSlot(sl()));
 
+  // Kitchen tasks: attendance
+  sl.registerLazySingleton(() => WatchAttendance(sl()));
+  sl.registerLazySingleton(() => MarkAttendance(sl()));
+  sl.registerLazySingleton(() => ClearAttendance(sl()));
+
   // Waiters (Blocs)
   sl.registerFactory(
         () => SubjectsBloc(
@@ -51,7 +64,6 @@ void setupDependencies() {
       deleteSubject: sl(),
     ),
   );
-
   sl.registerFactory(
         () => TimetableBloc(
       watchSlots: sl(),
