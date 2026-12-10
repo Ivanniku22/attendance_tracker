@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
 
 Future<bool> confirmDelete(
     BuildContext context, {
@@ -12,12 +13,18 @@ Future<bool> confirmDelete(
       content: Text(message),
       actions: [
         CupertinoDialogAction(
-          onPressed: () => Navigator.of(dialogContext).pop(false),
+          onPressed: () {
+            HapticFeedback.lightImpact();
+            Navigator.of(dialogContext).pop(false);
+          },
           child: const Text('Cancel'),
         ),
         CupertinoDialogAction(
           isDestructiveAction: true,
-          onPressed: () => Navigator.of(dialogContext).pop(true),
+          onPressed: () {
+            HapticFeedback.lightImpact();
+            Navigator.of(dialogContext).pop(true);
+          },
           child: const Text('Delete'),
         ),
       ],

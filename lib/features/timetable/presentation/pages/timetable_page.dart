@@ -178,6 +178,7 @@ class _TimetableViewState extends State<_TimetableView> {
                         ),
                     },
                     onValueChanged: (value) {
+                      HapticFeedback.lightImpact();
                       if (value != null) setState(() => _selectedDay = value);
                     },
                   ),
@@ -204,6 +205,7 @@ class _TimetableViewState extends State<_TimetableView> {
         floatingActionButton: FloatingActionButton(
           heroTag: null,
           onPressed: () {
+            HapticFeedback.lightImpact();
             final state = context.read<TimetableBloc>().state;
             if (state is TimetableLoaded) _openForm(context, state);
           },
@@ -252,7 +254,10 @@ class _SlotCardState extends State<_SlotCard> {
         onTapDown: (_) => _setPressed(true),
         onTapUp: (_) => _setPressed(false),
         onTapCancel: () => _setPressed(false),
-        onTap: widget.onTap,
+        onTap: () {
+          HapticFeedback.lightImpact();
+          widget.onTap();
+        },
         child: AnimatedOpacity(
           opacity: _pressed ? 0.6 : 1,
           duration: const Duration(milliseconds: 100),
@@ -304,7 +309,10 @@ class _SlotCardState extends State<_SlotCard> {
                 ),
                 CupertinoButton(
                   padding: EdgeInsets.zero,
-                  onPressed: widget.onDelete,
+                  onPressed: () {
+                    HapticFeedback.mediumImpact();
+                    widget.onDelete();
+                  },
                   child: const Icon(
                     CupertinoIcons.trash,
                     size: 22,

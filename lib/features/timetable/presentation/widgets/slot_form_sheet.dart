@@ -98,7 +98,10 @@ class _SlotFormSheetState extends State<SlotFormSheet> {
         scrollController: FixedExtentScrollController(
           initialItem: index < 0 ? 0 : index,
         ),
-        onSelectedItemChanged: (i) => setState(() => _subjectId = widget.subjects[i].id),
+        onSelectedItemChanged: (i) {
+          HapticFeedback.selectionClick();
+          setState(() => _subjectId = widget.subjects[i].id);
+        },
         children: [
           for (final subject in widget.subjects)
             Center(child: Text(subject.name)),
@@ -115,6 +118,7 @@ class _SlotFormSheetState extends State<SlotFormSheet> {
         initialDateTime: DateTime(2000, 1, 1, current ~/ 60, current % 60),
         use24hFormat: MediaQuery.alwaysUse24HourFormatOf(context),
         onDateTimeChanged: (value) {
+          HapticFeedback.selectionClick();
           setState(() {
             final minutes = value.hour * 60 + value.minute;
             if (isStart) {
@@ -244,7 +248,10 @@ class _SlotFormSheetState extends State<SlotFormSheet> {
                     ),
                   ),
                   CupertinoButton(
-                    onPressed: _submit,
+                    onPressed: () {
+                      HapticFeedback.lightImpact();
+                      _submit();
+                    },
                     child: Text(
                       _isEditing ? 'Save' : 'Add',
                       style: const TextStyle(fontWeight: FontWeight.w600),
