@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import '../../features/attendance/presentation/pages/today_page.dart';
 import '../../features/subjects/presentation/pages/subjects_page.dart';
 import '../../features/timetable/presentation/pages/timetable_page.dart';
 import '../widgets/app_shell.dart';
@@ -15,8 +16,7 @@ final GoRouter appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/today',
-              builder: (context, state) =>
-              const SectionPlaceholder(title: 'Today'),
+              builder: (context, state) => const TodayPage(),
             ),
           ],
         ),
