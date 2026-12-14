@@ -11,16 +11,19 @@ class AttendanceStats extends Equatable {
     required this.attended,
     required this.held,
     required this.requiredPercent,
+    this.cancelled = 0,
   });
 
   /// Counts one subject's records.
-  /// Present = attended and held. Absent = held only. Cancelled = ignored.
+  /// Present = attended and held. Absent = held only.
+  /// Cancelled = counted separately and ignored by the percentage.
   factory AttendanceStats.fromRecords(
       Iterable<AttendanceRecord> records, {
         required int requiredPercent,
       }) {
     var attended = 0;
     var held = 0;
+    var cancelled = 0;
 
     for (final record in records) {
       switch (record.status) {
@@ -30,7 +33,7 @@ class AttendanceStats extends Equatable {
         case AttendanceStatus.absent:
           held++;
         case AttendanceStatus.cancelled:
-          break;
+          cancelled++;
       }
     }
 
@@ -38,12 +41,22 @@ class AttendanceStats extends Equatable {
       attended: attended,
       held: held,
       requiredPercent: requiredPercent,
+      cancelled: cancelled,
     );
   }
 
   final int attended;
+
+  /// Classes that actually happened (attended + missed). This is the "total".
   final int held;
+
   final int requiredPercent;
+
+  /// Classes that were cancelled. They don't count for or against you.
+  final int cancelled;
+
+  /// Classes that happened and you weren't there.
+  int get missed => held - attended;
 
   // Keeps the maths safe even if a strange target ever sneaks in.
   int get _target => requiredPercent.clamp(1, 99).toInt();
@@ -74,5 +87,5 @@ class AttendanceStats extends Equatable {
   }
 
   @override
-  List<Object?> get props => [attended, held, requiredPercent];
+  List<Object?> get props => [attended, held, requiredPercent, cancelled];
 }

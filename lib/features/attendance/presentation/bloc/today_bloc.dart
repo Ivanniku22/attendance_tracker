@@ -70,7 +70,7 @@ class TodayBloc extends Bloc<TodayEvent, TodayState> {
   }
 
   Future<void> _onCleared(MarkCleared event, Emitter<TodayState> emit) {
-    return _run(emit, () => _clearAttendance(event.recordId));
+    return _run(emit, () => _clearAttendance(event.record));
   }
 
   /// Runs a change and turns any failure into a message for the screen.

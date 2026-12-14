@@ -31,10 +31,10 @@ class ClassMarked extends TodayEvent {
 }
 
 class MarkCleared extends TodayEvent {
-  const MarkCleared(this.recordId);
+  const MarkCleared(this.record);
 
-  final String recordId;
+  final AttendanceRecord record;
 
   @override
-  List<Object?> get props => [recordId];
+  List<Object?> get props => [record];
 }

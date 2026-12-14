@@ -4,6 +4,7 @@ import '../../../../core/errors/validation_exception.dart';
 import '../../../../core/utils/day_utils.dart';
 import '../entities/attendance_record.dart';
 import '../repositories/attendance_repository.dart';
+import '../rules/edit_window.dart';
 
 class MarkAttendance {
   const MarkAttendance(this._repository);
@@ -18,9 +19,9 @@ class MarkAttendance {
   }) async {
     final day = dateOnly(date);
 
-    if (day.isAfter(dateOnly(DateTime.now()))) {
+    if (!EditWindow.canEdit(day, today: DateTime.now())) {
       throw const ValidationException(
-        "You can't mark a class that hasn't happened yet",
+        'You can only change attendance for the current week',
       );
     }
 
