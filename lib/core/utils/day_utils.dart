@@ -20,3 +20,17 @@ DateTime fromDateKey(String key) {
     int.parse(parts[2]),
   );
 }
+
+/// The seven days (Monday to Sunday) of the week that contains [day].
+List<DateTime> weekDaysOf(DateTime day) {
+  final start = dateOnly(day);
+  final monday = DateTime(
+    start.year,
+    start.month,
+    start.day - (start.weekday - 1),
+  );
+  return [
+    for (var i = 0; i < 7; i++)
+      DateTime(monday.year, monday.month, monday.day + i),
+  ];
+}

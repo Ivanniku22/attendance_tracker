@@ -13,7 +13,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/utils/day_utils.dart';
 import '../../../../core/widgets/confirm_delete.dart';
+import '../../../../core/widgets/day_strip.dart';
 import '../../../../core/widgets/subject_color.dart';
 import '../../domain/entities/timetable_slot.dart';
 import '../bloc/timetable_bloc.dart';
@@ -49,6 +51,11 @@ class _TimetableViewState extends State<_TimetableView> {
     return TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60).format(context);
   }
 
+  String _countText(int count) {
+    if (count == 0) return '';
+    return count == 1 ? '1 class' : '$count classes';
+  }
+
   void _openForm(
       BuildContext context,
       TimetableLoaded loaded, {
@@ -76,6 +83,9 @@ class _TimetableViewState extends State<_TimetableView> {
           subjects: loaded.subjects,
           initialWeekday: _selectedDay,
           slot: slot,
+          dayCounts: [
+            for (var day = 1; day <= 7; day++) loaded.slotsOn(day).length,
+          ],
         ),
       ),
     );
@@ -161,28 +171,28 @@ class _TimetableViewState extends State<_TimetableView> {
               backgroundColor: background,
             ),
             SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: CupertinoSlidingSegmentedControl<int>(
-                    groupValue: _selectedDay,
-                    children: {
-                      for (var i = 0; i < 7; i++)
-                        i + 1: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 6),
-                          child: Text(
-                            _dayNames[i],
-                            style: const TextStyle(fontSize: 13),
-                          ),
-                        ),
+              child: BlocBuilder<TimetableBloc, TimetableState>(
+                builder: (context, state) {
+                  final loaded = state is TimetableLoaded ? state : null;
+                  final today = DateTime.now();
+                  final week = weekDaysOf(today);
+
+                  return DayStrip(
+                    values: [for (final day in week) '${day.day}'],
+                    captions: [
+                      for (var weekday = 1; weekday <= 7; weekday++)
+                        loaded == null
+                            ? ''
+                            : _countText(loaded.slotsOn(weekday).length),
+                    ],
+                    selectedIndex: _selectedDay - 1,
+                    highlightIndex: today.weekday - 1,
+                    onSelect: (index) {
+                      HapticFeedback.selectionClick();
+                      setState(() => _selectedDay = index + 1);
                     },
-                    onValueChanged: (value) {
-                      HapticFeedback.lightImpact();
-                      if (value != null) setState(() => _selectedDay = value);
-                    },
-                  ),
-                ),
+                  );
+                },
               ),
             ),
             BlocBuilder<TimetableBloc, TimetableState>(

@@ -2,7 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
+import '../../../../core/utils/day_utils.dart';
+import '../../../../core/widgets/day_strip.dart';
 import '../../../../core/errors/validation_exception.dart';
 import '../../../../core/widgets/confirm_delete.dart';
 import '../../../subjects/domain/entities/subject.dart';
@@ -17,6 +18,7 @@ class SlotFormSheet extends StatefulWidget {
     required this.subjects,
     required this.initialWeekday,
     this.slot,
+    this.dayCounts = const [0, 0, 0, 0, 0, 0, 0],
   });
 
   /// The subjects to choose from.
@@ -28,12 +30,14 @@ class SlotFormSheet extends StatefulWidget {
   /// If null, the form adds a class. Otherwise it edits this one.
   final TimetableSlot? slot;
 
+  /// How many classes each day already has (Mon first). Shown in the strip.
+  final List<int> dayCounts;
+
   @override
   State<SlotFormSheet> createState() => _SlotFormSheetState();
 }
 
 class _SlotFormSheetState extends State<SlotFormSheet> {
-  static const _dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
   late String _subjectId;
   late int _weekday;
@@ -58,6 +62,11 @@ class _SlotFormSheetState extends State<SlotFormSheet> {
       if (subject.id == _subjectId) return subject.name;
     }
     return widget.subjects.first.name;
+  }
+
+  String _countText(int count) {
+    if (count == 0) return '';
+    return count == 1 ? '1 class' : '$count classes';
   }
 
   String _format(int minutes) {
@@ -218,10 +227,8 @@ class _SlotFormSheetState extends State<SlotFormSheet> {
       fontWeight: FontWeight.w500,
     );
 
-    Widget label(String text) => SizedBox(
-      width: 100,
-      child: Text(text, style: labelStyle),
-    );
+    Widget label(String text) =>
+        SizedBox(width: 100, child: Text(text, style: labelStyle));
 
     return SafeArea(
       top: false,
@@ -264,11 +271,9 @@ class _SlotFormSheetState extends State<SlotFormSheet> {
               footer: _error == null
                   ? null
                   : Text(
-                _error!,
-                style: TextStyle(
-                  color: const Color(0xFF0B7A75),
-                ),
-              ),
+                      _error!,
+                      style: TextStyle(color: const Color(0xFF0B7A75)),
+                    ),
               children: [
                 CupertinoFormRow(
                   prefix: label('Subject'),
@@ -278,45 +283,38 @@ class _SlotFormSheetState extends State<SlotFormSheet> {
                   prefix: label('Starts'),
                   child: _valueRow(
                     _format(_start),
-                        () => _pickTime(isStart: true),
+                    () => _pickTime(isStart: true),
                   ),
                 ),
                 CupertinoFormRow(
                   prefix: label('Ends'),
                   child: _valueRow(
                     _format(_end),
-                        () => _pickTime(isStart: false),
+                    () => _pickTime(isStart: false),
                   ),
                 ),
               ],
             ),
-            CupertinoFormSection.insetGrouped(
-              header: Text('DAY', style: labelStyle.copyWith(fontSize: 13)),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(10),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: CupertinoSlidingSegmentedControl<int>(
-                      groupValue: _weekday,
-                      children: {
-                        for (var i = 0; i < 7; i++)
-                          i + 1: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 6),
-                            child: Text(
-                              _dayNames[i],
-                              style: const TextStyle(fontSize: 13),
-                            ),
-                          ),
-                      },
-                      onValueChanged: (value) {
-                        HapticFeedback.lightImpact();
-                        if (value != null) setState(() => _weekday = value);
-                      },
-                    ),
-                  ),
-                ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(23, 12, 20, 4),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text('DAY', style: labelStyle.copyWith(fontSize: 13)),
+              ),
+            ),
+            DayStrip(
+              values: [
+                for (final day in weekDaysOf(DateTime.now())) '${day.day}',
               ],
+              captions: [
+                for (final count in widget.dayCounts) _countText(count),
+              ],
+              selectedIndex: _weekday - 1,
+              highlightIndex: DateTime.now().weekday - 1,
+              onSelect: (index) {
+                HapticFeedback.selectionClick();
+                setState(() => _weekday = index + 1);
+              },
             ),
             if (_isEditing)
               CupertinoButton(
