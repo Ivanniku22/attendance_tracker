@@ -15,23 +15,34 @@ import '../bloc/today_event.dart';
 import '../bloc/today_state.dart';
 
 class TodayPage extends StatelessWidget {
-  const TodayPage({super.key});
+  const TodayPage({super.key, this.initialDate, this.jumpId});
+
+  /// A day to open on, for example from the Calendar's Edit button.
+  final DateTime? initialDate;
+
+  /// Changes with every jump request, so asking for the same day twice
+  /// still works.
+  final String? jumpId;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => sl<TodayBloc>()..add(const TodayStarted()),
-      child: const _TodayView(),
+      child: _TodayView(initialDate: initialDate, jumpId: jumpId),
     );
   }
 }
 
 class _TodayView extends StatefulWidget {
-  const _TodayView();
+  const _TodayView({this.initialDate, this.jumpId});
+
+  final DateTime? initialDate;
+  final String? jumpId;
 
   @override
   State<_TodayView> createState() => _TodayViewState();
 }
+
 
 class _TodayViewState extends State<_TodayView> {
   static const _weekdays = [
@@ -59,7 +70,16 @@ class _TodayViewState extends State<_TodayView> {
     'December',
   ];
 
-  DateTime _selectedDay = dateOnly(DateTime.now());
+  late DateTime _selectedDay = widget.initialDate ?? dateOnly(DateTime.now());
+
+  @override
+  void didUpdateWidget(covariant _TodayView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final target = widget.initialDate;
+    if (target != null && widget.jumpId != oldWidget.jumpId) {
+      _selectedDay = target;
+    }
+  }
 
   String _formatTime(BuildContext context, int minutes) {
     return TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60).format(context);
