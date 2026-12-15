@@ -6,6 +6,7 @@ import '../../features/attendance/domain/usecases/clear_attendance.dart';
 import '../../features/attendance/domain/usecases/mark_attendance.dart';
 import '../../features/attendance/domain/usecases/watch_attendance.dart';
 import '../../features/attendance/presentation/bloc/today_bloc.dart';
+import '../../features/calendar/presentation/bloc/calendar_bloc.dart';
 import '../../features/subjects/data/repositories/drift_subject_repository.dart';
 import '../../features/subjects/domain/repositories/subject_repository.dart';
 import '../../features/subjects/domain/usecases/add_subject.dart';
@@ -81,6 +82,13 @@ void setupDependencies() {
       watchAttendance: sl(),
       markAttendance: sl(),
       clearAttendance: sl(),
+    ),
+  );
+  sl.registerFactory(
+        () => CalendarBloc(
+      watchAttendance: sl(),
+      watchSubjects: sl(),
+      watchSlots: sl(),
     ),
   );
 }
