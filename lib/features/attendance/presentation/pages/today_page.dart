@@ -3,6 +3,7 @@ import 'package:flutter/material.dart'
     show Scaffold, ScaffoldMessenger, SnackBar, Theme, TimeOfDay;
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/widgets/day_strip.dart';
 import '../../domain/rules/edit_window.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/utils/day_utils.dart';
@@ -182,13 +183,13 @@ class _TodayViewState extends State<_TodayView> {
               backgroundColor: background,
             ),
             SliverToBoxAdapter(
-              child: _WeekStrip(
-                days: days,
-                selected: selected,
-                today: today,
-                onSelect: (day) {
+              child: DayStrip(
+                values: [for (final day in days) '${day.day}'],
+                selectedIndex: days.indexOf(selected),
+                highlightIndex: days.indexOf(today),
+                onSelect: (index) {
                   HapticFeedback.selectionClick();
-                  setState(() => _selectedDay = day);
+                  setState(() => _selectedDay = days[index]);
                 },
               ),
             ),
@@ -232,72 +233,6 @@ class _TodayViewState extends State<_TodayView> {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _WeekStrip extends StatelessWidget {
-  const _WeekStrip({
-    required this.days,
-    required this.selected,
-    required this.today,
-    required this.onSelect,
-  });
-
-  final List<DateTime> days;
-  final DateTime selected;
-  final DateTime today;
-  final void Function(DateTime day) onSelect;
-
-  static const _names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
-  @override
-  Widget build(BuildContext context) {
-    final accent = CupertinoTheme.of(context).primaryColor;
-    final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
-    final label = CupertinoColors.label.resolveFrom(context);
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-      child: Row(
-        children: [
-          for (final day in days)
-            Expanded(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => onSelect(day),
-                child: Column(
-                  children: [
-                    Text(
-                      _names[day.weekday - 1],
-                      style: TextStyle(fontSize: 12, color: secondary),
-                    ),
-                    const SizedBox(height: 6),
-                    Container(
-                      width: 36,
-                      height: 36,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: day == selected ? accent : null,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Text(
-                        '${day.day}',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: day == selected
-                              ? CupertinoColors.white
-                              : (day == today ? accent : label),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-        ],
       ),
     );
   }
