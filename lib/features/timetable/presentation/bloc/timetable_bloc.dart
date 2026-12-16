@@ -2,6 +2,7 @@ import 'package:attendance_tracker/core/errors/validation_exception.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rxdart/rxdart.dart';
 
+import '../../../../core/utils/user_message.dart';
 import '../../../subjects/domain/usecases/watch_subjects.dart';
 import '../../domain/usecases/add_slot.dart';
 import '../../domain/usecases/delete_slot.dart';
@@ -95,7 +96,7 @@ class TimetableBloc extends Bloc<TimetableEvent, TimetableState> {
         TimetableLoaded(
           slots: current.slots,
           subjects: current.subjects,
-          feedback: TimetableFeedback(message),
+          feedback: UserMessage(message),
         ),
       );
     }

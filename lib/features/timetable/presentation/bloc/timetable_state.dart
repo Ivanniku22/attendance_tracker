@@ -1,18 +1,8 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../core/utils/user_message.dart';
 import '../../../subjects/domain/entities/subject.dart';
 import '../../domain/entities/timetable_slot.dart';
-
-class TimetableFeedback extends Equatable {
-  TimetableFeedback(this.message)
-      : id = DateTime.now().microsecondsSinceEpoch;
-
-  final String message;
-  final int id;
-
-  @override
-  List<Object?> get props => [message, id];
-}
 
 sealed class TimetableState extends Equatable {
   const TimetableState();
@@ -34,7 +24,7 @@ class TimetableLoaded extends TimetableState {
 
   final List<TimetableSlot> slots;
   final List<Subject> subjects;
-  final TimetableFeedback? feedback;
+  final UserMessage? feedback;
 
   /// The classes on one day (1 = Monday ... 7 = Sunday), already in time order.
   List<TimetableSlot> slotsOn(int weekday) =>
