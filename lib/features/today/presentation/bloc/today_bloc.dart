@@ -3,11 +3,11 @@ import 'package:rxdart/rxdart.dart';
 
 import '../../../../core/errors/validation_exception.dart';
 import '../../../../core/utils/user_message.dart';
+import '../../../attendance/domain/usecases/clear_attendance.dart';
+import '../../../attendance/domain/usecases/mark_attendance.dart';
+import '../../../attendance/domain/usecases/watch_attendance.dart';
 import '../../../subjects/domain/usecases/watch_subjects.dart';
 import '../../../timetable/domain/usecases/watch_slots.dart';
-import '../../domain/usecases/clear_attendance.dart';
-import '../../domain/usecases/mark_attendance.dart';
-import '../../domain/usecases/watch_attendance.dart';
 import 'today_event.dart';
 import 'today_state.dart';
 

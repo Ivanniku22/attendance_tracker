@@ -1,8 +1,8 @@
 import 'package:go_router/go_router.dart';
-import '../../features/attendance/presentation/pages/today_page.dart';
 import '../../features/calendar/presentation/pages/calendar_page.dart';
 import '../../features/subjects/presentation/pages/subjects_page.dart';
 import '../../features/timetable/presentation/pages/timetable_page.dart';
+import '../../features/today/presentation/pages/today_page.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/section_placeholder.dart';
 import '../utils/day_utils.dart';

@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import '../../domain/entities/attendance_record.dart';
+import '../../../attendance/domain/entities/attendance_record.dart';
 
 sealed class TodayEvent extends Equatable {
   const TodayEvent();

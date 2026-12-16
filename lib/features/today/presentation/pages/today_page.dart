@@ -4,12 +4,12 @@ import 'package:flutter/material.dart'
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/widgets/day_strip.dart';
-import '../../domain/rules/edit_window.dart';
+import '../../../attendance/domain/entities/attendance_record.dart';
+import '../../../attendance/domain/entities/attendance_stats.dart';
+import '../../../attendance/domain/rules/edit_window.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/utils/day_utils.dart';
 import '../../../../core/widgets/subject_color.dart';
-import '../../domain/entities/attendance_record.dart';
-import '../../domain/entities/attendance_stats.dart';
 import '../bloc/today_bloc.dart';
 import '../bloc/today_event.dart';
 import '../bloc/today_state.dart';

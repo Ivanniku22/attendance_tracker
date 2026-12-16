@@ -5,7 +5,6 @@ import '../../features/attendance/domain/repositories/attendance_repository.dart
 import '../../features/attendance/domain/usecases/clear_attendance.dart';
 import '../../features/attendance/domain/usecases/mark_attendance.dart';
 import '../../features/attendance/domain/usecases/watch_attendance.dart';
-import '../../features/attendance/presentation/bloc/today_bloc.dart';
 import '../../features/calendar/presentation/bloc/calendar_bloc.dart';
 import '../../features/subjects/data/repositories/drift_subject_repository.dart';
 import '../../features/subjects/domain/repositories/subject_repository.dart';
@@ -21,6 +20,7 @@ import '../../features/timetable/domain/usecases/delete_slot.dart';
 import '../../features/timetable/domain/usecases/update_slot.dart';
 import '../../features/timetable/domain/usecases/watch_slots.dart';
 import '../../features/timetable/presentation/bloc/timetable_bloc.dart';
+import '../../features/today/presentation/bloc/today_bloc.dart';
 import '../database/app_database.dart';
 
 final GetIt sl = GetIt.instance;

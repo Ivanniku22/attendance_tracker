@@ -2,10 +2,10 @@ import 'package:equatable/equatable.dart';
 
 import '../../../../core/utils/day_utils.dart';
 import '../../../../core/utils/user_message.dart';
+import '../../../attendance/domain/entities/attendance_record.dart';
+import '../../../attendance/domain/entities/attendance_stats.dart';
 import '../../../subjects/domain/entities/subject.dart';
 import '../../../timetable/domain/entities/timetable_slot.dart';
-import '../../domain/entities/attendance_record.dart';
-import '../../domain/entities/attendance_stats.dart';
 
 /// One line on the Today page: a class, its subject, and your mark (if any).
 class TodayClass extends Equatable {
