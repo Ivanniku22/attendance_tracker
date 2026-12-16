@@ -5,6 +5,7 @@ import '../../features/subjects/presentation/pages/subjects_page.dart';
 import '../../features/timetable/presentation/pages/timetable_page.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/section_placeholder.dart';
+import '../utils/day_utils.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/today',
@@ -17,7 +18,15 @@ final GoRouter appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/today',
-              builder: (context, state) => const TodayPage(),
+              builder: (context, state) {
+                final dateText = state.uri.queryParameters['date'];
+                final parsed = dateText == null ? null : DateTime.tryParse(dateText);
+
+                return TodayPage(
+                  initialDate: parsed == null ? null : dateOnly(parsed),
+                  jumpId: state.uri.queryParameters['jump'],
+                );
+              },
             ),
           ],
         ),

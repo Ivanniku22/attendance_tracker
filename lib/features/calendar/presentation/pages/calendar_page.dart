@@ -145,7 +145,10 @@ class _CalendarViewState extends State<_CalendarView> {
                         date: _selected,
                         entries: loaded.entriesOn(_selected),
                         onEdit: EditWindow.canEdit(_selected, today: today)
-                            ? () => context.go('/today')
+                            ? () => context.go(
+                          '/today?date=${toDateKey(_selected)}'
+                              '&jump=${DateTime.now().microsecondsSinceEpoch}',
+                        )
                             : null,
                       ),
                     ],
