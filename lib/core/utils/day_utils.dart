@@ -34,3 +34,39 @@ List<DateTime> weekDaysOf(DateTime day) {
       DateTime(monday.year, monday.month, monday.day + i),
   ];
 }
+
+const weekdayNames = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
+
+const monthNames = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+/// A date written out, like "Wednesday, 10 December".
+String formatLongDate(DateTime date) {
+  return '${weekdayNames[date.weekday - 1]}, '
+      '${date.day} ${monthNames[date.month - 1]}';
+}
+
+/// A month and year, like "December 2026".
+String formatMonthYear(DateTime date) {
+  return '${monthNames[date.month - 1]} ${date.year}';
+}

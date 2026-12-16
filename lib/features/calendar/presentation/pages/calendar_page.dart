@@ -33,23 +33,8 @@ class _CalendarView extends StatefulWidget {
 }
 
 class _CalendarViewState extends State<_CalendarView> {
-  static const _months = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
 
-  // The month being shown (always the 1st) and the day you tapped.
-  // These are screen details, so the page remembers them itself.
+
   late DateTime _month = DateTime(DateTime.now().year, DateTime.now().month, 1);
   DateTime _selected = dateOnly(DateTime.now());
 
@@ -79,7 +64,7 @@ class _CalendarViewState extends State<_CalendarView> {
           ),
           Expanded(
             child: Text(
-              '${_months[_month.month - 1]} ${_month.year}',
+              formatMonthYear(_month),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 17,

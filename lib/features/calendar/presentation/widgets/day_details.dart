@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show TimeOfDay;
 
+import '../../../../core/utils/day_utils.dart';
 import '../../../../core/widgets/subject_color.dart';
 import '../../../attendance/domain/entities/attendance_record.dart';
 import '../bloc/calendar_state.dart';
@@ -20,30 +21,6 @@ class DayDetails extends StatelessWidget {
   /// Shown as an "Edit" button when not null (only for days you may change).
   final VoidCallback? onEdit;
 
-  static const _weekdays = [
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-    'Sunday',
-  ];
-
-  static const _months = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
 
   String _time(BuildContext context, int minutes) {
     return TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60).format(context);
@@ -54,8 +31,7 @@ class DayDetails extends StatelessWidget {
     final label = CupertinoColors.label.resolveFrom(context);
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
     final accent = CupertinoTheme.of(context).primaryColor;
-    final dateText =
-        '${_weekdays[date.weekday - 1]}, ${date.day} ${_months[date.month - 1]}';
+    final dateText = formatLongDate(date);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),

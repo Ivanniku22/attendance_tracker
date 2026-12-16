@@ -45,30 +45,6 @@ class _TodayView extends StatefulWidget {
 
 
 class _TodayViewState extends State<_TodayView> {
-  static const _weekdays = [
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-    'Sunday',
-  ];
-
-  static const _months = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
 
   late DateTime _selectedDay = widget.initialDate ?? dateOnly(DateTime.now());
 
@@ -86,8 +62,7 @@ class _TodayViewState extends State<_TodayView> {
   }
 
   String _dateText(DateTime day, DateTime today) {
-    final base =
-        '${_weekdays[day.weekday - 1]}, ${day.day} ${_months[day.month - 1]}';
+    final base = formatLongDate(day);
     if (day == today) return '$base · Today';
     if (day == DateTime(today.year, today.month, today.day + 1)) {
       return '$base · Tomorrow';
