@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../../../../core/errors/validation_exception.dart';
+import '../../../../core/utils/user_message.dart';
 import '../../../subjects/domain/usecases/watch_subjects.dart';
 import '../../../timetable/domain/usecases/watch_slots.dart';
 import '../../domain/usecases/clear_attendance.dart';
@@ -96,7 +97,7 @@ class TodayBloc extends Bloc<TodayEvent, TodayState> {
           slots: current.slots,
           subjects: current.subjects,
           records: current.records,
-          feedback: TodayFeedback(message),
+          feedback: UserMessage(message),
         ),
       );
     }

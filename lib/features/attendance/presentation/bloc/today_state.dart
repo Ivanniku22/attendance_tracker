@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../../core/utils/day_utils.dart';
+import '../../../../core/utils/user_message.dart';
 import '../../../subjects/domain/entities/subject.dart';
 import '../../../timetable/domain/entities/timetable_slot.dart';
 import '../../domain/entities/attendance_record.dart';
@@ -22,15 +23,6 @@ class TodayClass extends Equatable {
   List<Object?> get props => [slot, subject, record];
 }
 
-class TodayFeedback extends Equatable {
-  TodayFeedback(this.message) : id = DateTime.now().microsecondsSinceEpoch;
-
-  final String message;
-  final int id;
-
-  @override
-  List<Object?> get props => [message, id];
-}
 
 sealed class TodayState extends Equatable {
   const TodayState();
@@ -54,7 +46,7 @@ class TodayLoaded extends TodayState {
   final List<TimetableSlot> slots;
   final List<Subject> subjects;
   final List<AttendanceRecord> records;
-  final TodayFeedback? feedback;
+  final UserMessage? feedback;
 
   /// The classes on a given day, in time order, each with its mark (if any).
   List<TodayClass> classesOn(DateTime date) {
