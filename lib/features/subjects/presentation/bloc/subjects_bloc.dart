@@ -1,6 +1,7 @@
 import 'package:attendance_tracker/core/errors/validation_exception.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/utils/user_message.dart';
 import '../../domain/entities/subject.dart';
 import '../../domain/usecases/add_subject.dart';
 import '../../domain/usecases/delete_subject.dart';
@@ -82,7 +83,7 @@ class SubjectsBloc extends Bloc<SubjectsEvent, SubjectsState> {
       emit(
         SubjectsLoaded(
           current.subjects,
-          feedback: SubjectsFeedback.error(message),
+          feedback: UserMessage(message),
         ),
       );
     }
