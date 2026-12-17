@@ -13,6 +13,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/widgets/subject_color.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/confirm_delete.dart';
+import '../../../settings/presentation/bloc/settings_bloc.dart';
 import '../../domain/entities/subject.dart';
 import '../bloc/subjects_bloc.dart';
 import '../bloc/subjects_event.dart';
@@ -36,6 +37,9 @@ class _SubjectsView extends StatelessWidget {
 
   void _openForm(BuildContext context, {Subject? subject}) {
     final bloc = context.read<SubjectsBloc>();
+    final defaultTarget =
+        context.read<SettingsBloc>().state.current.defaultTargetPercent;
+
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -46,7 +50,7 @@ class _SubjectsView extends StatelessWidget {
       ),
       builder: (_) => BlocProvider.value(
         value: bloc,
-        child: SubjectFormSheet(subject: subject),
+        child: SubjectFormSheet(subject: subject, defaultTarget: defaultTarget,),
       ),
     );
   }

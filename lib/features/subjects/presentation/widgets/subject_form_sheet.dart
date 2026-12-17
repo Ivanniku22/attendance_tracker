@@ -10,10 +10,13 @@ import '../bloc/subjects_bloc.dart';
 import '../bloc/subjects_event.dart';
 
 class SubjectFormSheet extends StatefulWidget {
-  const SubjectFormSheet({super.key, this.subject});
+  const SubjectFormSheet({super.key, this.subject, this.defaultTarget = 75});
 
   /// If null, the form adds a new subject. Otherwise it edits this one.
   final Subject? subject;
+
+  /// The target a new subject starts with (comes from Settings).
+  final int defaultTarget;
 
   @override
   State<SubjectFormSheet> createState() => _SubjectFormSheetState();
@@ -30,7 +33,7 @@ class _SubjectFormSheetState extends State<SubjectFormSheet> {
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.subject?.name);
-    _percent = (widget.subject?.requiredPercent ?? 75)
+    _percent = (widget.subject?.requiredPercent ?? widget.defaultTarget)
         .clamp(50, 95)
         .toDouble();
   }
