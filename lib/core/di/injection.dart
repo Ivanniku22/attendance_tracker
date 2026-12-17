@@ -10,6 +10,7 @@ import '../../features/settings/data/repositories/prefs_settings_repository.dart
 import '../../features/settings/domain/repositories/settings_repository.dart';
 import '../../features/settings/domain/usecases/save_settings.dart';
 import '../../features/settings/domain/usecases/watch_settings.dart';
+import '../../features/settings/presentation/bloc/settings_bloc.dart';
 import '../../features/subjects/data/repositories/drift_subject_repository.dart';
 import '../../features/subjects/domain/repositories/subject_repository.dart';
 import '../../features/subjects/domain/usecases/add_subject.dart';
@@ -100,6 +101,12 @@ void setupDependencies() {
       watchAttendance: sl(),
       watchSubjects: sl(),
       watchSlots: sl(),
+    ),
+  );
+  sl.registerFactory(
+        () => SettingsBloc(
+      watchSettings: sl(),
+      saveSettings: sl(),
     ),
   );
 }
