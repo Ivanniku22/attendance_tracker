@@ -1,10 +1,10 @@
 import 'package:go_router/go_router.dart';
 import '../../features/calendar/presentation/pages/calendar_page.dart';
+import '../../features/settings/presentation/pages/settings_page.dart';
 import '../../features/subjects/presentation/pages/subjects_page.dart';
 import '../../features/timetable/presentation/pages/timetable_page.dart';
 import '../../features/today/presentation/pages/today_page.dart';
 import '../widgets/app_shell.dart';
-import '../widgets/section_placeholder.dart';
 import '../utils/day_utils.dart';
 
 final GoRouter appRouter = GoRouter(
@@ -57,8 +57,7 @@ final GoRouter appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/settings',
-              builder: (context, state) =>
-              const SectionPlaceholder(title: 'Settings'),
+              builder: (context, state) => const SettingsPage(),
             ),
           ],
         ),
