@@ -6,6 +6,10 @@ import '../../features/attendance/domain/usecases/clear_attendance.dart';
 import '../../features/attendance/domain/usecases/mark_attendance.dart';
 import '../../features/attendance/domain/usecases/watch_attendance.dart';
 import '../../features/calendar/presentation/bloc/calendar_bloc.dart';
+import '../../features/settings/data/repositories/prefs_settings_repository.dart';
+import '../../features/settings/domain/repositories/settings_repository.dart';
+import '../../features/settings/domain/usecases/save_settings.dart';
+import '../../features/settings/domain/usecases/watch_settings.dart';
 import '../../features/subjects/data/repositories/drift_subject_repository.dart';
 import '../../features/subjects/domain/repositories/subject_repository.dart';
 import '../../features/subjects/domain/usecases/add_subject.dart';
@@ -39,23 +43,30 @@ void setupDependencies() {
   sl.registerLazySingleton<AttendanceRepository>(
         () => DriftAttendanceRepository(sl()),
   );
+  sl.registerLazySingleton<SettingsRepository>(
+        () => PrefsSettingsRepository(),
+  );
 
-  // Kitchen tasks: subjects
+  // Subjects
   sl.registerLazySingleton(() => WatchSubjects(sl()));
   sl.registerLazySingleton(() => AddSubject(sl()));
   sl.registerLazySingleton(() => UpdateSubject(sl()));
   sl.registerLazySingleton(() => DeleteSubject(sl()));
 
-  // Kitchen tasks: timetable
+  // Timetable
   sl.registerLazySingleton(() => WatchSlots(sl()));
   sl.registerLazySingleton(() => AddSlot(sl()));
   sl.registerLazySingleton(() => UpdateSlot(sl()));
   sl.registerLazySingleton(() => DeleteSlot(sl()));
 
-  // Kitchen tasks: attendance
+  // Attendance
   sl.registerLazySingleton(() => WatchAttendance(sl()));
   sl.registerLazySingleton(() => MarkAttendance(sl()));
   sl.registerLazySingleton(() => ClearAttendance(sl()));
+
+  // Settings
+  sl.registerLazySingleton(() => WatchSettings(sl()));
+  sl.registerLazySingleton(() => SaveSettings(sl()));
 
   // Waiters (Blocs)
   sl.registerFactory(
