@@ -5,6 +5,11 @@ import '../../features/attendance/domain/repositories/attendance_repository.dart
 import '../../features/attendance/domain/usecases/clear_attendance.dart';
 import '../../features/attendance/domain/usecases/mark_attendance.dart';
 import '../../features/attendance/domain/usecases/watch_attendance.dart';
+import '../../features/backup/data/repositories/drift_backup_repository.dart';
+import '../../features/backup/domain/repositories/backup_repository.dart';
+import '../../features/backup/domain/usecases/export_backup.dart';
+import '../../features/backup/domain/usecases/import_backup.dart';
+import '../../features/backup/presentation/bloc/backup_bloc.dart';
 import '../../features/calendar/presentation/bloc/calendar_bloc.dart';
 import '../../features/settings/data/repositories/prefs_settings_repository.dart';
 import '../../features/settings/domain/repositories/settings_repository.dart';
@@ -47,6 +52,9 @@ void setupDependencies() {
   sl.registerLazySingleton<SettingsRepository>(
         () => PrefsSettingsRepository(),
   );
+  sl.registerLazySingleton<BackupRepository>(
+        () => DriftBackupRepository(sl()),
+  );
 
   // Subjects
   sl.registerLazySingleton(() => WatchSubjects(sl()));
@@ -68,6 +76,10 @@ void setupDependencies() {
   // Settings
   sl.registerLazySingleton(() => WatchSettings(sl()));
   sl.registerLazySingleton(() => SaveSettings(sl()));
+
+  //Backup
+  sl.registerLazySingleton(() => ExportBackup(sl()));
+  sl.registerLazySingleton(() => ImportBackup(sl()));
 
   // Waiters (Blocs)
   sl.registerFactory(
@@ -107,6 +119,12 @@ void setupDependencies() {
         () => SettingsBloc(
       watchSettings: sl(),
       saveSettings: sl(),
+    ),
+  );
+  sl.registerFactory(
+        () => BackupBloc(
+      exportBackup: sl(),
+      importBackup: sl(),
     ),
   );
 }
