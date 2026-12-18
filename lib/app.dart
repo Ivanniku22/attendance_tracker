@@ -28,7 +28,7 @@ class App extends StatelessWidget {
         buildWhen: (a, b) => a.current.themeMode != b.current.themeMode,
         builder: (context, state) {
           return MaterialApp.router(
-            title: 'Attendance Tracker',
+            title: 'Bunkd',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light,
             darkTheme: AppTheme.dark,
