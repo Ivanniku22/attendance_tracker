@@ -249,7 +249,7 @@ class _ClassCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = CupertinoColors.label.resolveFrom(context);
-    final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
+    final secondary = Color(0xFF0B7A75);
     final selected = item.record?.status;
     final summary = _summary(context, stats);
 
@@ -308,7 +308,7 @@ class _ClassCard extends StatelessWidget {
                 _MiniStat(
                   value: stats.attended,
                   label: 'Attended',
-                  color: CupertinoColors.systemGreen.resolveFrom(context),
+                  color: Color(0xFF0B7A75),
                 ),
                 _MiniStat(
                   value: stats.missed,
@@ -333,7 +333,7 @@ class _ClassCard extends StatelessWidget {
             children: [
               _StatusButton(
                 label: 'Present',
-                color: CupertinoColors.systemGreen.resolveFrom(context),
+                color: Color(0xFF0B7A75),
                 selected: selected == AttendanceStatus.present,
                 onTap: () => onStatusTap(AttendanceStatus.present),
               ),
@@ -462,7 +462,7 @@ class _OverallCard extends StatelessWidget {
               _StatColumn(
                 value: stats.attended,
                 label: 'Attended',
-                color: CupertinoColors.systemGreen.resolveFrom(context),
+                color: Color(0xFF0B7A75),
               ),
               _StatColumn(
                 value: stats.missed,

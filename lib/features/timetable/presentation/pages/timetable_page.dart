@@ -1,14 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart'
-    show
-    FloatingActionButton,
-    Icons,
-    Scaffold,
-    ScaffoldMessenger,
-    SnackBar,
-    Theme,
-    TimeOfDay,
-    showModalBottomSheet;
+    show FloatingActionButton, Icons, Scaffold, ScaffoldMessenger, SnackBar, Theme, TimeOfDay, showModalBottomSheet, Colors;
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -213,13 +205,14 @@ class _TimetableViewState extends State<_TimetableView> {
           ],
         ),
         floatingActionButton: FloatingActionButton(
+          backgroundColor: Color(0xFF0B7A75),
           heroTag: null,
           onPressed: () {
             HapticFeedback.lightImpact();
             final state = context.read<TimetableBloc>().state;
             if (state is TimetableLoaded) _openForm(context, state);
           },
-          child: const Icon(Icons.add),
+          child: Icon(Icons.add, color: Colors.white,),
         ),
       ),
     );

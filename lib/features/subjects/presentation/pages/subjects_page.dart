@@ -1,13 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart'
-    show
-    FloatingActionButton,
-    Icons,
-    Scaffold,
-    ScaffoldMessenger,
-    SnackBar,
-    Theme,
-    showModalBottomSheet;
+    show FloatingActionButton, Icons, Scaffold, ScaffoldMessenger, SnackBar, Theme, showModalBottomSheet, Colors;
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/widgets/subject_color.dart';
@@ -133,12 +126,13 @@ class _SubjectsView extends StatelessWidget {
           ],
         ),
         floatingActionButton: FloatingActionButton(
+          backgroundColor: Color(0xFF0B7A75),
           heroTag: null,
           onPressed: () {
             HapticFeedback.lightImpact();
             _openForm(context);
           },
-          child: const Icon(Icons.add),
+          child: const Icon(Icons.add, color: Colors.white,),
         ),
       ),
     );
