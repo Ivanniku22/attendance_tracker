@@ -1,10 +1,10 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/services.dart';
 
 Future<bool> confirmDelete(
     BuildContext context, {
       required String title,
       required String message,
+      String confirmLabel = 'Delete',
     }) async {
   final result = await showCupertinoDialog<bool>(
     context: context,
@@ -13,19 +13,13 @@ Future<bool> confirmDelete(
       content: Text(message),
       actions: [
         CupertinoDialogAction(
-          onPressed: () {
-            HapticFeedback.lightImpact();
-            Navigator.of(dialogContext).pop(false);
-          },
+          onPressed: () => Navigator.of(dialogContext).pop(false),
           child: const Text('Cancel'),
         ),
         CupertinoDialogAction(
           isDestructiveAction: true,
-          onPressed: () {
-            HapticFeedback.lightImpact();
-            Navigator.of(dialogContext).pop(true);
-          },
-          child: const Text('Delete'),
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: Text(confirmLabel),
         ),
       ],
     ),

@@ -1,3 +1,16 @@
+import 'dart:io';
+
+import 'package:file_selector/file_selector.dart' show openFile;
+import 'package:flutter/rendering.dart' show RenderBox;
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../../../../core/di/injection.dart';
+import '../../../../core/widgets/confirm_delete.dart';
+import '../../../backup/presentation/bloc/backup_bloc.dart';
+import '../../../backup/presentation/bloc/backup_event.dart';
+import '../../../backup/presentation/bloc/backup_state.dart';
+
 import 'package:attendance_tracker/core/theme/app_colors.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart'
@@ -105,6 +118,9 @@ class _SettingsContent extends StatelessWidget {
             style: TextStyle(fontSize: 13, color: secondary),
           ),
         ),
+        const SizedBox(height: 24),
+        const _SectionHeader('YOUR DATA'),
+        const _DataSection(),
       ],
     );
   }
@@ -334,6 +350,234 @@ class _VersionFooterState extends State<_VersionFooter> {
           ],
         );
       },
+    );
+  }
+}
+
+class _DataSection extends StatelessWidget {
+  const _DataSection();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => sl<BackupBloc>(),
+      child: const _DataRows(),
+    );
+  }
+}
+
+class _DataRows extends StatefulWidget {
+  const _DataRows();
+
+  @override
+  State<_DataRows> createState() => _DataRowsState();
+}
+
+class _DataRowsState extends State<_DataRows> {
+  final _backupRowKey = GlobalKey();
+
+  void _showMessage(String text) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _share(BackupExportReady ready) async {
+    try {
+      // iPad needs to know where to anchor the share sheet.
+      final box =
+      _backupRowKey.currentContext?.findRenderObject() as RenderBox?;
+      final origin =
+      box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+
+      final dir = await getTemporaryDirectory();
+      final file = File('${dir.path}/${ready.fileName}');
+      await file.writeAsString(ready.json);
+
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path)],
+          title: 'Bunkd backup',
+          sharePositionOrigin: origin,
+        ),
+      );
+    } catch (_) {
+      if (mounted) {
+        _showMessage('Could not open the share sheet. Please try again.');
+      }
+    }
+  }
+
+  Future<void> _restore() async {
+    final bloc = context.read<BackupBloc>();
+
+    final file = await openFile();
+    if (file == null) return;
+
+    final String text;
+    try {
+      text = await file.readAsString();
+    } catch (_) {
+      if (mounted) _showMessage("That file couldn't be read");
+      return;
+    }
+
+    if (!mounted) return;
+    final confirmed = await confirmDelete(
+      context,
+      title: 'Replace your data?',
+      message: 'Everything on this phone will be replaced with the contents '
+          "of this backup. This can't be undone.",
+      confirmLabel: 'Replace',
+    );
+    if (!confirmed) return;
+
+    bloc.add(BackupImportRequested(text));
+  }
+
+  void _showCloudInfo() {
+    showCupertinoDialog<void>(
+      context: context,
+      builder: (dialogContext) => CupertinoAlertDialog(
+        title: const Text('Cloud sync is coming'),
+        content: const Text(
+          'Automatic backup and syncing across your devices is planned as a '
+              'Pro feature. Until then, use Back up my data to keep your '
+              'attendance safe.',
+        ),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
+
+    return BlocListener<BackupBloc, BackupState>(
+      listener: (context, state) {
+        if (state is BackupExportReady) {
+          _share(state);
+        } else if (state is BackupImportDone) {
+          _showMessage(state.message.message);
+        } else if (state is BackupFailed) {
+          _showMessage(state.message.message);
+        }
+      },
+      child: BlocBuilder<BackupBloc, BackupState>(
+        builder: (context, state) {
+          final working = state is BackupWorking;
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _ActionRow(
+                key: _backupRowKey,
+                label: 'Back up my data',
+                onTap: working
+                    ? null
+                    : () => context
+                    .read<BackupBloc>()
+                    .add(const BackupExportRequested()),
+              ),
+              _ActionRow(
+                label: 'Restore from backup',
+                onTap: working ? null : _restore,
+              ),
+              _ActionRow(
+                label: 'Cloud sync',
+                value: 'Coming soon',
+                onTap: _showCloudInfo,
+              ),
+              if (working)
+                const Padding(
+                  padding: EdgeInsets.only(top: 12),
+                  child: Center(child: CupertinoActivityIndicator()),
+                ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                child: Text(
+                  'Your data lives only on this phone. Make a backup before '
+                      'you uninstall the app or change phones.',
+                  style: TextStyle(fontSize: 13, color: secondary),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ActionRow extends StatelessWidget {
+  const _ActionRow({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.value,
+  });
+
+  final String label;
+  final VoidCallback? onTap;
+
+  /// Small grey text before the arrow, like "Coming soon".
+  final String? value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Opacity(
+      opacity: onTap == null ? 0.4 : 1,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                width: 0.5,
+                color: CupertinoColors.separator.resolveFrom(context),
+              ),
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.labelGreen.resolveFrom(context),
+                  ),
+                ),
+              ),
+              if (value != null) ...[
+                Text(
+                  value!,
+                  style: TextStyle(
+                    fontSize: 17,
+                    color: CupertinoColors.secondaryLabel.resolveFrom(context),
+                  ),
+                ),
+                const SizedBox(width: 6),
+              ],
+              Icon(
+                CupertinoIcons.chevron_forward,
+                size: 16,
+                color: CupertinoColors.tertiaryLabel.resolveFrom(context),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
