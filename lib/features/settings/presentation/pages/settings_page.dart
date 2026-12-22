@@ -1,24 +1,22 @@
 import 'dart:io';
 
 import 'package:file_selector/file_selector.dart' show openFile;
-import 'package:flutter/rendering.dart' show RenderBox;
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
-
-import '../../../../core/di/injection.dart';
-import '../../../../core/widgets/confirm_delete.dart';
-import '../../../backup/presentation/bloc/backup_bloc.dart';
-import '../../../backup/presentation/bloc/backup_event.dart';
-import '../../../backup/presentation/bloc/backup_state.dart';
-
-import 'package:attendance_tracker/core/theme/app_colors.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart'
     show Scaffold, ScaffoldMessenger, SnackBar, Theme;
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
+import '../../../../core/di/injection.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/confirm_delete.dart';
+import '../../../backup/presentation/bloc/backup_bloc.dart';
+import '../../../backup/presentation/bloc/backup_event.dart';
+import '../../../backup/presentation/bloc/backup_state.dart';
+import '../../../backup/presentation/save_backup_to_device.dart';
 import '../../domain/entities/app_settings.dart';
 import '../bloc/settings_bloc.dart';
 import '../bloc/settings_event.dart';
@@ -31,6 +29,8 @@ String _themeLabel(AppThemeMode mode) {
     AppThemeMode.dark => 'Dark',
   };
 }
+
+enum _ExportAction { save, share }
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -376,10 +376,54 @@ class _DataRows extends StatefulWidget {
 class _DataRowsState extends State<_DataRows> {
   final _backupRowKey = GlobalKey();
 
+  _ExportAction? _pending;
+
   void _showMessage(String text) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  void _chooseBackupAction() {
+    final bloc = context.read<BackupBloc>();
+
+    void start(BuildContext popupContext, _ExportAction action) {
+      Navigator.of(popupContext).pop();
+      _pending = action;
+      bloc.add(const BackupExportRequested());
+    }
+
+    showCupertinoModalPopup<void>(
+      context: context,
+      builder: (popupContext) => CupertinoActionSheet(
+        actions: [
+          CupertinoActionSheetAction(
+            onPressed: () => start(popupContext, _ExportAction.save),
+            child: const Text('Save to this phone'),
+          ),
+          CupertinoActionSheetAction(
+            onPressed: () => start(popupContext, _ExportAction.share),
+            child: const Text('Share…'),
+          ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.of(popupContext).pop(),
+          child: const Text('Cancel'),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _save(BackupExportReady ready) async {
+    try {
+      final saved = await saveBackupToDevice(
+        fileName: ready.fileName,
+        json: ready.json,
+      );
+      if (saved && mounted) _showMessage('Backup saved');
+    } catch (_) {
+      if (mounted) _showMessage('Could not save the backup. Please try again.');
+    }
   }
 
   Future<void> _share(BackupExportReady ready) async {
@@ -462,7 +506,13 @@ class _DataRowsState extends State<_DataRows> {
     return BlocListener<BackupBloc, BackupState>(
       listener: (context, state) {
         if (state is BackupExportReady) {
-          _share(state);
+          final action = _pending;
+          _pending = null;
+          if (action == _ExportAction.save) {
+            _save(state);
+          } else {
+            _share(state);
+          }
         } else if (state is BackupImportDone) {
           _showMessage(state.message.message);
         } else if (state is BackupFailed) {
@@ -479,11 +529,7 @@ class _DataRowsState extends State<_DataRows> {
               _ActionRow(
                 key: _backupRowKey,
                 label: 'Back up my data',
-                onTap: working
-                    ? null
-                    : () => context
-                    .read<BackupBloc>()
-                    .add(const BackupExportRequested()),
+                onTap: working ? null : _chooseBackupAction,
               ),
               _ActionRow(
                 label: 'Restore from backup',
