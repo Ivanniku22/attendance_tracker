@@ -8,9 +8,13 @@ Everything lives on the phone. No account, no internet needed.
 
 ## Screenshots
 
-| Today | Timetable | Calendar | Subjects | Settings |
-|---|---|---|---|---|
-| ![Today](docs/screenshots/today.png) | ![Timetable](docs/screenshots/timetable.png) | ![Calendar](docs/screenshots/calendar.png) | ![Subjects](docs/screenshots/subjects.png) | ![Settings](docs/screenshots/settings.png) |
+<p align="center">
+  <img src="docs/screenshots/today.png" width="180" height="360" alt="Today" />
+  <img src="docs/screenshots/timetable.png" width="180" height="360" alt="Timetable" />
+  <img src="docs/screenshots/calendar.png" width="180" height="360" alt="Calendar" />
+  <img src="docs/screenshots/subjects.png" width="180" height="360" alt="Subjects" />
+  <img src="docs/screenshots/settings.png" width="180" height="360" alt="Settings" />
+</p>
 
 
 ## Features
