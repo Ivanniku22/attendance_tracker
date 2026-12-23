@@ -9,13 +9,12 @@ Everything lives on the phone. No account, no internet needed.
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/today.png" width="180" height="360" alt="Today" />
-  <img src="docs/screenshots/timetable.png" width="180" height="360" alt="Timetable" />
-  <img src="docs/screenshots/calendar.png" width="180" height="360" alt="Calendar" />
-  <img src="docs/screenshots/subjects.png" width="180" height="360" alt="Subjects" />
-  <img src="docs/screenshots/settings.png" width="180" height="360" alt="Settings" />
+  <img src="docs/screenshots/today.png" width="140" height="280" alt="Today" />
+  <img src="docs/screenshots/timetable.png" width="140" height="280" alt="Timetable" />
+  <img src="docs/screenshots/calendar.png" width="140" height="280" alt="Calendar" />
+  <img src="docs/screenshots/subjects.png" width="140" height="280" alt="Subjects" />
+  <img src="docs/screenshots/settings.png" width="140" height="280" alt="Settings" />
 </p>
-
 
 ## Features
 
